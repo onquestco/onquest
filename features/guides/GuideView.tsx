@@ -3,6 +3,7 @@ import { QUEST_SOURCE_CODE } from '@/lib/analytics/codes';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
 import type { QuestCard } from '@/lib/trip/cards';
 import type { Guide } from './guideSchema';
+import { GuideViewed } from './GuideViewed';
 import { renderGuide } from './renderGuide';
 import { SiteFooter } from '@/features/shell/SiteFooter';
 import { TopBar } from '@/design-system/components/TopBar';
@@ -51,6 +52,7 @@ export function GuideView({ guide, quests }: { guide: Guide; quests: QuestCard[]
             <QuestGrid quests={quests} src={QUEST_SOURCE_CODE.blog_or_guide} />
           </section>
         )}
+        <GuideViewed slug={guide.slug} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       </main>
       <SiteFooter />

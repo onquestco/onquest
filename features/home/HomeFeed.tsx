@@ -1,13 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/design-system/components/Button';
 import { FeedPageSchema, type FeedPage } from '@/lib/social/schema';
+import { track } from '@/lib/analytics/client';
 import { QUEST_SOURCE_CODE } from '@/lib/analytics/codes';
 import type { QuestCard } from '@/lib/trip/cards';
 import { BlogFeedCard } from './BlogFeedCard';
 import { FeedCard } from './FeedCard';
 import { appendFeedPage } from './feedItems';
+import { feedLoadMoreProperties } from './homeEvents';
 
 type Props = { signedIn: boolean; first: FeedPage | null; suggested: QuestCard[] };
 
@@ -21,9 +23,12 @@ export function HomeFeed({ signedIn, first, suggested }: Props) {
   const [nextOffset, setNextOffset] = useState(first?.nextOffset ?? null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(signedIn && first === null);
+  // Pages on screen: the first came with Home.
+  const pagesShown = useRef(1);
 
   async function loadMore() {
     if (nextOffset === null || !first) return;
+    track('feed_load_more_click', feedLoadMoreProperties(pagesShown.current));
     setLoading(true);
     setFailed(false);
     try {
@@ -32,6 +37,7 @@ export function HomeFeed({ signedIn, first, suggested }: Props) {
       const page = FeedPageSchema.parse(await response.json());
       setItems((list) => appendFeedPage(list, page.items));
       setNextOffset(page.nextOffset);
+      pagesShown.current += 1;
     } catch {
       setFailed(true);
     } finally {

@@ -1,20 +1,34 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 import { buttonClassName } from '@/design-system/components/Button';
 import { Sheet } from '@/design-system/components/Sheet';
 import { trackCreateClick } from '@/features/editor/trackCreateClick';
+import { track } from '@/lib/analytics/client';
 import { EXAMPLE_QUEST_PATH } from '@/lib/site';
+import { whatsAQuestProperties, type WhatsAQuestSource } from './homeEvents';
 import { WELCOME_STEPS } from './welcomeSteps';
 
-/** "What's a Quest?" from the Home banner: the same three steps as the welcome screens. */
+/** "What's a Quest?" from the Home banner or Settings: the same three steps as the welcome screens. */
 export function WhatIsAQuestSheet({
   onClose,
   hasPublishedQuest,
+  source,
 }: {
   onClose: () => void;
   hasPublishedQuest?: boolean;
+  /** whats_a_quest_click: where the sheet was opened. */
+  source: WhatsAQuestSource;
 }) {
+  const sent = useRef(false);
+  // The sheet opens when it mounts: counted once per open.
+  useEffect(() => {
+    if (sent.current) return;
+    sent.current = true;
+    track('whats_a_quest_click', whatsAQuestProperties(source));
+  }, [source]);
+
   return (
     <Sheet open title="What's a Quest?" onClose={onClose}>
       <ol className="flex flex-col gap-3">

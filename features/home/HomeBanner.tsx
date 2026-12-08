@@ -56,7 +56,11 @@ export function HomeBanner({
         What&apos;s a Quest?
       </Button>
       {explaining && (
-        <WhatIsAQuestSheet hasPublishedQuest={hasPublishedQuest} onClose={() => setExplaining(false)} />
+        <WhatIsAQuestSheet
+          source="home_banner"
+          hasPublishedQuest={hasPublishedQuest}
+          onClose={() => setExplaining(false)}
+        />
       )}
     </section>
   );
