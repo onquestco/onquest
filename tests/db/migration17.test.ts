@@ -59,7 +59,7 @@ beforeAll(async () => {
   NOW = new Date().toISOString();
 
   before = await outputs();
-  await test.migrateRest();
+  await test.migrateRest(migrationsBefore17 + 1); // migration 17 only: 18 adds like actors
   after = await outputs();
 }, 60_000);
 
