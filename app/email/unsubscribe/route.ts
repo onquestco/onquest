@@ -1,14 +1,17 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { after, NextResponse, type NextRequest } from 'next/server';
 import { color } from '@/design-system/tokens';
+import { changedSettings, settingChangedProperties } from '@/features/account/settingsEvents';
+import { trackServer } from '@/lib/analytics/server';
 import { verifyUnsubscribe, type EmailKind } from '@/lib/email/links';
 import { escapeHtml } from '@/lib/email/escape';
+import type { ProfileSettings } from '@/lib/profile/schema';
 import { createAdminSupabase } from '@/lib/supabase/admin';
 
 // "Stop these emails" without signing in (spec B §3.5, S2). GET shows a one-button page, so mail
 // scanners that open links don't unsubscribe anyone; POST (the button, or a mail app's one-click
 // List-Unsubscribe-Post) turns that one switch off.
 
-const SWITCH: Record<EmailKind, string> = {
+const SWITCH: Record<EmailKind, 'emailOnLike' | 'emailOnComment' | 'emailOnFollow'> = {
   like: 'emailOnLike',
   comment: 'emailOnComment',
   follow: 'emailOnFollow',
@@ -46,15 +49,34 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const target = verifyUnsubscribe(request.nextUrl.searchParams);
   if (!target) return invalid();
-  const { error } = await createAdminSupabase().rpc('save_profile_settings_as_admin', {
+  const admin = createAdminSupabase();
+  const setting = SWITCH[target.kind];
+  const change: Partial<ProfileSettings> = {};
+  change[setting] = false;
+  // Read first, only for setting_changed: a link used again turns off a switch that's already off.
+  const stored = await admin
+    .from('profiles')
+    .select('settings')
+    .eq('key', target.userKey)
+    .maybeSingle()
+    .then(
+      ({ data, error }) => (error || !data ? undefined : ((data as { settings: unknown }).settings ?? {})),
+      () => undefined,
+    );
+  const { error } = await admin.rpc('save_profile_settings_as_admin', {
     p_key: target.userKey,
-    p_settings: { [SWITCH[target.kind]]: false },
+    p_settings: change,
   });
   if (error) {
     return new NextResponse(page('<p>Something went wrong. Please try again.</p>'), {
       status: 500,
       headers: HEADERS,
     });
+  }
+  // The link's person, with no session: no user_info or device ids even if they're signed in here.
+  if (changedSettings(stored, change).length > 0) {
+    const properties = settingChangedProperties(setting, false, 'email_link');
+    after(() => trackServer('setting_changed', target.userKey, properties, { signedLink: true }));
   }
   return new NextResponse(
     page(

@@ -14,6 +14,8 @@ import { VisibilitySchema } from '@/lib/trip/schema';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { deleteAccount } from './accountDeletion';
 import { usernameSetProperties } from './onboardingProperties';
+import { profileUpdatedProperties } from './profileEvents';
+import { changedSettings, settingChangedProperties } from './settingsEvents';
 
 // Error codes raised by public.save_profile (migration 8).
 const HANDLE_TAKEN = 'OQ423';
@@ -102,7 +104,7 @@ export const saveProfile = action(SaveProfileSchema, async (input, { user, db })
   if (isReservedHandle(input.handle)) return { saved: false as const, error: 'handle_reserved' as const };
   const { data: current, error: readError } = await db
     .from('profiles')
-    .select('handle, name, avatar_url')
+    .select('handle, name, avatar_url, bio, home_city')
     .eq('key', user.id)
     .maybeSingle();
   if (readError || !current) throw new Error('Could not load profile');
@@ -126,6 +128,19 @@ export const saveProfile = action(SaveProfileSchema, async (input, { user, db })
   if (error?.code === HANDLE_TAKEN) return { saved: false as const, error: 'handle_taken' as const };
   if (error?.code === PROFILE_EXISTS) return { saved: false as const, error: 'conflict' as const };
   if (error) throw new Error('Could not save profile');
+
+  // Which fields changed, never their values; nothing for a save that changed nothing.
+  const updated = profileUpdatedProperties(
+    {
+      name: current.name,
+      handle: current.handle,
+      avatarUrl: current.avatar_url,
+      homeCity: current.home_city,
+      bio: current.bio,
+    },
+    { name: input.name, handle: input.handle, avatarUrl: avatar, homeCity: input.homeCity, bio: input.bio },
+  );
+  if (updated) after(() => trackServer('profile_updated', user.id, updated));
 
   const handleChanged = current.handle !== input.handle;
   const shownChanged = handleChanged || current.name !== input.name || current.avatar_url !== avatar;
@@ -200,6 +215,7 @@ const SettingsChangeSchema = z
 export const saveSettings = action(
   z.object({ basedOn: z.string().min(1), settings: SettingsChangeSchema }),
   async ({ basedOn, settings }, { user, db }) => {
+    const stored = await storedSettings(db, user.id, basedOn);
     const { data, error } = await db.rpc('save_profile_settings', {
       p_based_on: basedOn,
       p_settings: settings,
@@ -208,11 +224,46 @@ export const saveSettings = action(
     if (error) throw new Error('Could not save settings');
     // "Show places on my profile" changes the public profile.
     if (settings.showPlaces !== undefined) updateTag(profileTag(user.id));
+    // Re-tapping the current value saves, but isn't a change.
+    const changed = changedSettings(stored, settings);
+    after(async () => {
+      for (const name of changed) {
+        const value = settings[name];
+        if (value !== undefined) {
+          await trackServer('setting_changed', user.id, settingChangedProperties(name, value, 'settings'));
+        }
+      }
+    });
     return { saved: true as const, savedAt: data as string };
   },
 );
 
-export const signOut = action(z.object({}), async (_input, { db }) => {
+/**
+ * The settings the save is based on (the person's own row, RLS), or undefined when they can't be
+ * read or the row has moved on (the save then conflicts anyway). Read only for setting_changed.
+ */
+async function storedSettings(
+  db: Awaited<ReturnType<typeof createServerSupabase>>,
+  userKey: string,
+  basedOn: string,
+): Promise<unknown> {
+  try {
+    const { data, error } = await db
+      .from('profiles')
+      .select('settings, saved_at_text:saved_at::text')
+      .eq('key', userKey)
+      .maybeSingle();
+    const row = data as { settings: unknown; saved_at_text: string } | null;
+    return error || !row || row.saved_at_text !== basedOn ? undefined : (row.settings ?? {});
+  } catch {
+    return undefined;
+  }
+}
+
+export const signOut = action(z.object({}), async (_input, { user, db }) => {
+  // Sent before signing out, while the session still identifies the person (user_info, device
+  // ids); afterwards the request has no session. trackServer never throws.
+  await trackServer('user_signed_out', user.id, {});
   await db.auth.signOut();
   return null;
 });
