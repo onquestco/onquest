@@ -48,12 +48,28 @@ describe('V1_RENAMES', () => {
     expect(Object.keys(V1_RENAMES).filter((name) => !v1Events[name])).toEqual([]);
   });
 
-  it('maps onto exactly the Live and renamed events of the v2 sheet', () => {
-    const live = new Set(
-      readEventRows(read('docs', 'analytics', 'v2', 'events.csv'))
-        .filter((row) => row.status.startsWith('Live'))
-        .map((row) => row.event),
-    );
+  it('maps onto exactly the v2 events that were live in v1, all still in the v2 sheet', () => {
+    // The sheet marked these Live or "Live – rename" before v2 was built. Every event is Live now
+    // (AN-13), so the list is kept here.
+    const live = new Set([
+      'blog_create_started',
+      'blog_draft_saved',
+      'blog_editor_action',
+      'blog_published',
+      'blog_quest_click',
+      'blog_read_end',
+      'blog_updated',
+      'blog_viewed',
+      'comment_posted',
+      'comments_toggled',
+      'content_deleted',
+      'content_liked',
+      'create_option_click',
+      'legal_page_viewed',
+      'visibility_changed',
+    ]);
+    const sheet = new Set(readEventRows(read('docs', 'analytics', 'v2', 'events.csv')).map((row) => row.event));
+    expect([...live].filter((name) => !sheet.has(name))).toEqual([]);
     const targets = new Set(
       Object.keys(V1_RENAMES).flatMap((name) =>
         v1Samples(v1Events[name] ?? {}).flatMap((sample) => renameV1Event(name, sample)?.name ?? []),

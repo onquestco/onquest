@@ -48,6 +48,7 @@ describe('YourQuestsView Quests · Blogs (blogs spec §6.3, PRD B5)', () => {
   it('with access and no blogs: the switch and "No blogs yet. Write about a trip."', () => {
     const html = render({ canWriteBlogs: true });
     expect(html).toContain('No blogs yet. Write about a trip.');
-    expect(html).toContain('href="/blogs/new?source=create"');
+    // blog_create_started click_loc 2 (AN-13).
+    expect(html).toContain('href="/blogs/new?source=blogs_empty"');
   });
 });
