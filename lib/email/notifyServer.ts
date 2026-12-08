@@ -54,8 +54,8 @@ function serverDeps(): NotifyDeps {
         : null;
     },
     async person(key) {
-      const { data } = await admin.from('profiles').select('handle, name').eq('key', key).maybeSingle();
-      return data ? { name: data.name ?? data.handle, url: absoluteUrl(`/@${data.handle}`) } : null;
+      const { data } = await admin.from('profiles').select('handle').eq('key', key).maybeSingle();
+      return data ? { handle: data.handle, url: absoluteUrl(`/@${data.handle}`) } : null;
     },
     async claimBudget(kind) {
       const { data, error } = await admin.rpc('claim_email_budget', { p_kind: kind, p_limit: budget });

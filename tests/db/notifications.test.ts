@@ -3,7 +3,8 @@ import { blogFunctions } from './blogHelpers';
 import { createSocialDatabase, GOA, GOKARNA } from './socialHelpers';
 import { ALEX, NEWCOMER, STRANGER } from './testDatabase';
 
-// The bell (spec B §3.5): recipient only, likes grouped and anonymous, read state moves forward.
+// The bell (spec B §3.5): recipient only, likes grouped and naming the newest liker (migration 18),
+// read state moves forward.
 
 let db: Awaited<ReturnType<typeof createSocialDatabase>>;
 type Item = {
@@ -27,7 +28,7 @@ beforeAll(async () => {
 }, 30_000);
 
 describe('list_my_notifications', () => {
-  it('groups likes per Quest per day without naming anyone, and shows comments with who and what', async () => {
+  it('groups likes per Quest per day with the newest liker, and shows comments with who and what', async () => {
     const items = await list(ALEX);
     expect(items.map((item) => item.kind)).toEqual(['comment', 'like']);
     const [comment, likes] = items;
@@ -36,8 +37,8 @@ describe('list_my_notifications', () => {
       like_count: 2,
       unread: true,
       quest: { key: GOA, path: '/@alex/goa-2026' },
+      actor: { handle: 'riya' }, // NEWCOMER liked after STRANGER
     });
-    expect(likes).not.toHaveProperty('actor');
     expect(comment).toMatchObject({ actor: { handle: 'riya' }, quest: { path: '/@alex/gokarna-k3f9x2' } });
     expect(comment?.comment_excerpt).toHaveLength(80);
   });
@@ -119,10 +120,10 @@ describe('blog notifications (migration 17)', () => {
       blog: { key: blogKey, title: 'Goa on 15k', path: '/@alex/blog/goa-on-15k' },
     });
     expect(blogLikes).not.toHaveProperty('quest');
-    expect(blogLikes).not.toHaveProperty('actor');
+    expect(blogLikes).toMatchObject({ actor: { handle: 'riya' } });
     expect(blogLikes?.blog?.photo_folder).toBe(`${ALEX}/${blogKey}`);
     expect(blogLikes?.blog).toHaveProperty('cover_photo_key');
-    expect(questLikes).toMatchObject({ kind: 'like', like_count: 1, quest: { key: GOA } });
+    expect(questLikes).toMatchObject({ kind: 'like', like_count: 1, quest: { key: GOA }, actor: { handle: 'sam' } });
     expect(questLikes).not.toHaveProperty('blog');
     expect(comment).toMatchObject({
       kind: 'comment',

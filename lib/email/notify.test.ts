@@ -14,7 +14,7 @@ function deps(overrides: Partial<NotifyDeps> = {}, settings: Record<string, unkn
     recipient: async () => ({ email: 'owner@example.com', settings }),
     quest: async () => ({ title: 'Goa trip', url: 'https://onquest.in/@riya/goa' }),
     blog: async () => ({ title: 'Goa on 15k', url: 'https://onquest.in/@riya/blog/goa-on-15k' }),
-    person: async () => ({ name: 'Sam', url: 'https://onquest.in/@sam' }),
+    person: async () => ({ handle: 'sam', url: 'https://onquest.in/@sam' }),
     claimBudget: async () => true,
     overBudget: () => void (warnings += 1),
     send: async (email) => {
@@ -32,13 +32,24 @@ beforeEach(() => {
 });
 
 describe('notifyByEmail', () => {
-  it('emails the owner about a like without saying who', async () => {
+  it('emails the owner about a like, naming the liker by @handle (decision 0005)', async () => {
     expect(
       await notifyByEmail({ kind: 'like', recipientKey: OWNER, actorKey: SAM, tripKey: 'k' }, deps()),
     ).toBe('sent');
-    expect(sent[0]?.subject).toBe('Someone liked your Quest Goa trip');
-    expect(sent[0]?.html.includes('Sam')).toBe(false);
+    expect(sent[0]?.subject).toBe('@sam liked your Quest Goa trip');
     expect(sent[0]?.unsubscribeUrl).toContain('/email/unsubscribe?');
+  });
+
+  it('says "Someone" when the liker is unknown or their account is gone', async () => {
+    await notifyByEmail({ kind: 'like', recipientKey: OWNER, tripKey: 'k' }, deps());
+    await notifyByEmail(
+      { kind: 'like', recipientKey: OWNER, actorKey: SAM, tripKey: 'k' },
+      deps({ person: async () => null }),
+    );
+    expect(sent.map((email) => email.subject)).toEqual([
+      'Someone liked your Quest Goa trip',
+      'Someone liked your Quest Goa trip',
+    ]);
   });
 
   it('tags the link to the page with ?src=email (analytics v2 §4.4), not the unsubscribe link', async () => {
@@ -89,7 +100,7 @@ describe('notifyByEmail', () => {
     expect(
       await notifyByEmail({ kind: 'like', recipientKey: OWNER, actorKey: SAM, blogKey: 'b' }, deps()),
     ).toBe('sent');
-    expect(sent[0]?.subject).toBe('Someone liked your blog Goa on 15k');
+    expect(sent[0]?.subject).toBe('@sam liked your blog Goa on 15k');
     expect(sent[0]?.text).toContain('https://onquest.in/@riya/blog/goa-on-15k?src=email&n=email');
     expect(
       await notifyByEmail(
@@ -97,7 +108,7 @@ describe('notifyByEmail', () => {
         deps(),
       ),
     ).toBe('sent');
-    expect(sent[1]?.subject).toBe('Sam commented on Goa on 15k');
+    expect(sent[1]?.subject).toBe('@sam commented on Goa on 15k');
     expect(sent[1]?.text).toContain('Open your blog');
   });
 

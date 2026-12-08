@@ -42,6 +42,35 @@ describe('toNotificationItems', () => {
   });
 });
 
+describe('like rows and migration 18 (OQ-23)', () => {
+  const questLike = {
+    key: '9dfbe06b-05c3-4b71-a47c-ffdf45662997',
+    kind: 'like',
+    like_count: 3,
+    unread: false,
+    saved_at: '2026-12-08T10:00:00+00:00',
+    quest: {
+      key: '00000000-0000-4000-8000-0000000000aa',
+      title: 'Goa trip',
+      path: '/@riya/goa-trip',
+      photo_folder: 'u/q',
+    },
+  };
+
+  it('reads a grouped like with its newest liker', () => {
+    const [item] = toNotificationItems([
+      { ...questLike, actor: { handle: 'alok18', name: 'Alok Kumar', avatar_url: null } },
+    ]);
+    expect(item).toMatchObject({ kind: 'like', likeCount: 3, actor: { handle: 'alok18' } });
+  });
+
+  it('still reads an old-shape like with no actor (before migration 18, or the liker is gone)', () => {
+    const [item] = toNotificationItems([questLike, blogLike]);
+    expect(item?.actor).toBeUndefined();
+    expect(item?.likeCount).toBe(3);
+  });
+});
+
 describe('the previous release (rollback, blogs spec §8)', () => {
   // notificationRows' schema before BL-02, copied: it must still read migration 17's output.
   const OldRowSchema = z.object({
@@ -68,5 +97,10 @@ describe('the previous release (rollback, blogs spec §8)', () => {
     expect(old).toMatchObject({ kind: 'like', like_count: 2 });
     expect(old?.quest).toBeUndefined();
     expect(old).not.toHaveProperty('blog');
+  });
+
+  it('parses a migration 18 like that has an actor (old code just ignores it for likes)', () => {
+    const [old] = z.array(OldRowSchema).parse([{ ...blogLike, actor: { handle: 'alok18', name: 'Alok Kumar' } }]);
+    expect(old).toMatchObject({ kind: 'like', like_count: 2, actor: { handle: 'alok18' } });
   });
 });
