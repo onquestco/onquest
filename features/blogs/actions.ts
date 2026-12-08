@@ -147,14 +147,15 @@ const CommentsChangeSchema = z.object({ key: z.uuid(), basedOn: z.string().min(1
 
 /** Comments off hides every comment and blocks new ones. */
 export const setBlogComments = action(CommentsChangeSchema, async ({ key, basedOn, on }, { user, db }) => {
-  const own = await loadOwnBlog(db, key);
-  if (!own) return { saved: false as const, error: 'not_found' as const };
+  // Read for analytics only: a failed read mustn't fail the save (undefined = unknown, still counted).
+  const own = await loadOwnBlog(db, key).catch(() => undefined);
+  if (own === null) return { saved: false as const, error: 'not_found' as const };
   const { data, error } = await db.rpc('set_blog_comments', { p_key: key, p_based_on: basedOn, p_on: on });
   const failure = blogSaveError(error);
   if (failure === 'conflict' || failure === 'not_found') return { saved: false as const, error: failure };
   if (error) throw new Error('Could not change comments');
   refreshBlogSocial(key);
-  if (stateChanged(own.blog.comments_on, on)) {
+  if (stateChanged(own?.blog.comments_on, on)) {
     after(async () => {
       const properties = commentsToggledProperties(key, on, await commentCount('blog', key));
       await trackServer('comments_toggled', user.id, properties);

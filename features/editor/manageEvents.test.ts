@@ -152,6 +152,20 @@ describe('setQuestComments → comments_toggled', () => {
     expect(mocks.trackServer).not.toHaveBeenCalled();
   });
 
+  it('still saves, and counts the change, when the earlier read fails', async () => {
+    mocks.loadOwnTrip.mockRejectedValue(new Error('Could not load Quest'));
+    mocks.rpc.mockResolvedValue({ data: 'saved', error: null });
+    mocks.commentCount.mockResolvedValue(2);
+    const result = await settled(setQuestComments({ key: KEY, basedOn: 'trip-saved', on: true }));
+    expect(result).toEqual({ ok: true, data: { saved: true, savedAt: 'saved' } });
+    expect(mocks.trackServer).toHaveBeenCalledWith('comments_toggled', USER, {
+      content_type: 0,
+      content_id: KEY,
+      comments_on_flg: true,
+      comment_count: 2,
+    });
+  });
+
   it('answers not_found for a Quest that isn’t yours, without a save', async () => {
     mocks.loadOwnTrip.mockResolvedValue(null);
     const result = await settled(setQuestComments({ key: KEY, basedOn: 'trip-saved', on: false }));

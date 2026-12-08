@@ -185,14 +185,15 @@ const CommentsChangeSchema = z.object({ key: z.uuid(), basedOn: z.string().min(1
 
 /** Comments off hides every comment and blocks new ones (M14). */
 export const setQuestComments = action(CommentsChangeSchema, async ({ key, basedOn, on }, { user, db }) => {
-  const own = await loadOwnTrip(db, key);
-  if (!own) return { saved: false as const, error: 'not_found' as const };
+  // Read for analytics only: a failed read mustn't fail the save (undefined = unknown, still counted).
+  const own = await loadOwnTrip(db, key).catch(() => undefined);
+  if (own === null) return { saved: false as const, error: 'not_found' as const };
   const { data, error } = await db.rpc('set_trip_comments', { p_key: key, p_based_on: basedOn, p_on: on });
   const failure = saveError(error);
   if (failure === 'conflict' || failure === 'not_found') return { saved: false as const, error: failure };
   if (error) throw new Error('Could not change comments');
   refreshQuestSocial(key);
-  if (stateChanged(own.trip.comments_on, on)) {
+  if (stateChanged(own?.trip.comments_on, on)) {
     after(async () => {
       const count = await commentCount('quest', key);
       const properties = commentsToggledProperties('quest', key, { on, commentCount: count });
