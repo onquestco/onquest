@@ -7,6 +7,8 @@ import { placeholderImage } from '@/lib/demo/placeholderImages';
 import { Segmented } from '@/design-system/components/Segmented';
 import { Toast } from '@/design-system/components/Toast';
 import { trackCreateClick } from '@/features/editor/trackCreateClick';
+import { profileTabClickProperties } from '@/features/profile/profileEvents';
+import { track } from '@/lib/analytics/client';
 import { QUEST_SOURCE_CODE } from '@/lib/analytics/codes';
 import type { BlogCard } from '@/lib/blog/cards';
 import type { QuestCard } from '@/lib/trip/cards';
@@ -48,7 +50,13 @@ export function YourQuestsView({ initial, manage, blogs = [], canWriteBlogs = fa
       <Segmented
         label="Quests or blogs"
         value={tab}
-        onChange={setTab}
+        onChange={(next) => {
+          if (next !== tab) {
+            const itemCount = next === 'quests' ? initial.length : blogs.length;
+            track('profile_tab_click', profileTabClickProperties({ screen: 'quests_tab', tab: next, itemCount }));
+          }
+          setTab(next);
+        }}
         options={[
           { value: 'quests', label: 'Quests' },
           { value: 'blogs', label: 'Blogs' },
@@ -116,7 +124,16 @@ function YourQuests({ initial, manage }: { initial: QuestCard[]; manage?: string
       <Segmented
         label="Show"
         value={filter}
-        onChange={setFilter}
+        onChange={(next) => {
+          if (next !== filter) {
+            const itemCount = quests.filter((quest) => matchesFilter(next, quest)).length;
+            track(
+              'profile_tab_click',
+              profileTabClickProperties({ screen: 'quests_tab', tab: 'quests', filter: next, itemCount }),
+            );
+          }
+          setFilter(next);
+        }}
         options={[
           { value: 'all', label: 'All' },
           { value: 'published', label: 'Published' },

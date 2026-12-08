@@ -2,8 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { createStartedProperties } from '@/features/blogs/blogEvents';
-import type { BlogCreateSource } from '@/features/shell/CreateChooser';
+import { createStartedProperties, type BlogStartSource } from '@/features/blogs/blogEvents';
 import { track } from '@/lib/analytics/client';
 import type { QuestCard } from '@/lib/trip/cards';
 import type { Visibility } from '@/lib/trip/schema';
@@ -16,7 +15,7 @@ const EDIT_PATH = /^\/blogs\/[0-9a-f-]{36}\/edit$/i;
 
 type Props = {
   userId: string;
-  source: BlogCreateSource;
+  source: BlogStartSource;
   /** Settings "New Quests start as": the Post sheet's first choice. */
   defaultVisibility: Visibility;
   quests: QuestCard[];

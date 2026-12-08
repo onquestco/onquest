@@ -17,7 +17,14 @@ type ReaderView = { blogKey: string; viewId: string };
 
 /** blog_viewed, once the viewer is known. The writer's key, never their handle. */
 export function blogViewedProperties(
-  view: ReaderView & { authorKey: string; signedIn: boolean; referrer: BlogReferrer; hasQuest: boolean },
+  view: ReaderView & {
+    authorKey: string;
+    signedIn: boolean;
+    referrer: BlogReferrer;
+    hasQuest: boolean;
+    /** The "3 min read" the page shows. */
+    readMinutes: number;
+  },
 ) {
   return {
     blog_id: view.blogKey,
@@ -26,6 +33,7 @@ export function blogViewedProperties(
     signed_in_flg: view.signedIn,
     referrer: REFERRER_CODE[view.referrer],
     has_quest_flg: view.hasQuest,
+    read_time_min: view.readMinutes,
   };
 }
 

@@ -11,6 +11,7 @@ import { Switch } from '@/design-system/components/Switch';
 import { draftResumedProperties } from '@/features/editor/createFlowLaterProperties';
 import { deleteQuest, setQuestComments, setQuestVisibility } from '@/features/editor/publishActions';
 import { exportHref } from '@/features/export/exportEvents';
+import { errorShownProperties, type ErrorType } from '@/features/shell/errorEvents';
 import { manageMenuOpenProperties, questMenuFromScreen } from '@/features/shell/manageMenuEvents';
 import { nativeOrCopy, shareClickProperties } from '@/features/shell/shareEvents';
 import { currentFromScreen, track } from '@/lib/analytics/client';
@@ -62,6 +63,20 @@ export function ManageQuestSheet({ quest, onClose, onChange, onDeleted }: Props)
     );
   }, [quest.key, quest.visibility, quest.status]);
 
+  /** A message shown, with error_shown; `reloading` when the sheet loads the latest by itself. */
+  function showError(text: string, type: ErrorType, reloading = false) {
+    setMessage(text);
+    track(
+      'error_shown',
+      errorShownProperties({
+        type,
+        action: reloading ? 'load_latest' : 'none',
+        contentKey: quest.key,
+        fromScreen: currentFromScreen(),
+      }),
+    );
+  }
+
   async function save<Result extends { saved: boolean; savedAt?: string; error?: string }>(
     run: () => Promise<{ ok: true; data: Result } | { ok: false; error: string }>,
     change: Partial<QuestCard>,
@@ -70,9 +85,10 @@ export function ManageQuestSheet({ quest, onClose, onChange, onDeleted }: Props)
     setMessage(undefined);
     const result = await run().catch(() => null);
     setBusy(false);
-    if (!result?.ok) return setMessage(FAILED);
+    if (!result?.ok) return showError(FAILED, 'publish_or_save');
     if (!result.data.saved || !result.data.savedAt) {
-      setMessage(result.data.error === 'conflict' ? CONFLICT : FAILED);
+      const conflict = result.data.error === 'conflict';
+      showError(conflict ? CONFLICT : FAILED, conflict ? 'conflict' : 'publish_or_save', true);
       router.refresh();
       return;
     }
@@ -106,10 +122,9 @@ export function ManageQuestSheet({ quest, onClose, onChange, onDeleted }: Props)
     setBusy(false);
     setConfirming(false);
     if (!result?.ok || !result.data.deleted)
-      return setMessage(
-        quest.status === 'draft'
-          ? "Couldn't delete the draft. Try again."
-          : "Couldn't delete the Quest. Try again.",
+      return showError(
+        quest.status === 'draft' ? "Couldn't delete the draft. Try again." : "Couldn't delete the Quest. Try again.",
+        'publish_or_save',
       );
     onDeleted();
   }

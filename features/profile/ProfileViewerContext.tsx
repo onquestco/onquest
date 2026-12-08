@@ -32,7 +32,7 @@ export function ProfileTopBar({ handle }: { handle: string }) {
           <span />
           <p className="truncate text-center text-body font-semibold text-ink">@{handle}</p>
           <Link
-            href="/settings"
+            href="/settings?from=profile"
             aria-label="Settings"
             className="flex size-11 items-center justify-center justify-self-end text-ink focus-visible:outline-2 focus-visible:outline-brand-strong"
           >

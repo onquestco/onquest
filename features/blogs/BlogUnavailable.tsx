@@ -1,5 +1,6 @@
 import { Logo } from '@/design-system/components/Logo';
 import { BlogUnavailableActions } from './BlogUnavailableActions';
+import { BlogUnavailableViewed } from './BlogUnavailableViewed';
 import type { BlogStatus } from './getBlogStatus';
 
 const COPY = {
@@ -20,6 +21,7 @@ export function BlogUnavailable({ reason, url }: Props) {
       <Logo />
       <h1 className="text-title text-ink">{COPY[reason]}</h1>
       <BlogUnavailableActions checkOwner={reason === 'private' ? url : undefined} />
+      <BlogUnavailableViewed reason={reason} />
     </main>
   );
 }

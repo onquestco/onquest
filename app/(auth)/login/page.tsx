@@ -6,6 +6,9 @@ import { Logo } from '@/design-system/components/Logo';
 import { DeletedNotice } from '@/features/account/DeletedNotice';
 import { LoginForm } from '@/features/account/LoginForm';
 import { signInTitle } from '@/features/account/signInCopy';
+import { errorShownProperties } from '@/features/shell/errorEvents';
+import { TrackView } from '@/features/shell/TrackView';
+import { FROM_SCREEN_CODE } from '@/lib/analytics/codes';
 import { readSignInReturn, withSignInReturn } from '@/lib/auth/next';
 import { SITE_NAME } from '@/lib/site';
 
@@ -43,6 +46,12 @@ export default async function LoginPage({ searchParams }: Props) {
         />
       </div>
       <DeletedNotice />
+      {params.error && (
+        <TrackView
+          event="error_shown"
+          properties={errorShownProperties({ type: 'sign_in', fromScreen: FROM_SCREEN_CODE.sign_in })}
+        />
+      )}
     </main>
   );
 }

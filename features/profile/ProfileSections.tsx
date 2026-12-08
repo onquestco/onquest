@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { Segmented } from '@/design-system/components/Segmented';
 import { BlogList } from '@/features/blogs/BlogList';
 import { NoBlogsYet } from '@/features/blogs/NoBlogsYet';
+import { track } from '@/lib/analytics/client';
 import type { BlogCard } from '@/lib/blog/cards';
 import type { QuestCard } from '@/lib/trip/cards';
 import { profileBlogs } from './profileBlogs';
+import { profileTabClickProperties } from './profileEvents';
 import { ProfileQuestGrid } from './ProfileQuestGrid';
 import { OwnProfileNote, useViewer } from './ProfileViewerContext';
 import { useOwnBlogs } from './useOwnBlogs';
@@ -54,7 +56,13 @@ export function ProfileSections({ quests, blogs: publicBlogs }: { quests: QuestC
       <Segmented
         label="Quests or blogs"
         value={tab}
-        onChange={setTab}
+        onChange={(next) => {
+          if (next !== tab) {
+            const itemCount = next === 'quests' ? quests.length : shown.blogs.length;
+            track('profile_tab_click', profileTabClickProperties({ screen: 'profile', tab: next, itemCount }));
+          }
+          setTab(next);
+        }}
         options={[
           { value: 'quests', label: 'Quests' },
           { value: 'blogs', label: 'Blogs' },

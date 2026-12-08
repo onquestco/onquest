@@ -41,6 +41,7 @@ export function BlogView({ blog, social, ownerKey, linkedQuest, mode, updated = 
       initial={social}
       readerQuest={linkedQuest}
       trackReading={mode === 'reader'}
+      readMinutes={blog.readMinutes}
     >
       <BlogTopBar title={blog.title} path={blog.path} />
       <main className="mx-auto flex min-h-svh max-w-lg flex-col gap-6 bg-surface px-4 pt-4 pb-10">

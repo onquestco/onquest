@@ -72,7 +72,7 @@ function FinishIntent() {
 }
 
 /** blog_viewed once per page view, as soon as we know whether the reader is signed in. */
-function useBlogViewed(page: BlogPage, ownerKey: string, readerQuest: QuestCard | null) {
+function useBlogViewed(page: BlogPage, ownerKey: string, readerQuest: QuestCard | null, readMinutes: number) {
   const sent = useRef(false);
   const { viewer, trackReading, blogKey, viewId } = page;
   useEffect(() => {
@@ -89,9 +89,10 @@ function useBlogViewed(page: BlogPage, ownerKey: string, readerQuest: QuestCard 
         signedIn: viewer.signedIn,
         referrer: blogReferrer(document.referrer, window.location.origin),
         hasQuest: readerQuest !== null || (viewer.isOwner && viewer.ownLinkedQuest !== undefined),
+        readMinutes,
       }),
     );
-  }, [viewer, trackReading, blogKey, viewId, ownerKey, readerQuest]);
+  }, [viewer, trackReading, blogKey, viewId, ownerKey, readerQuest, readMinutes]);
 }
 
 type Props = {
@@ -103,6 +104,8 @@ type Props = {
   /** The card readers get (get_blog_quest), for blog_viewed.has_quest_flg. */
   readerQuest: QuestCard | null;
   trackReading: boolean;
+  /** The "3 min read" the page shows (blog_viewed.read_time_min). */
+  readMinutes: number;
   children: ReactNode;
 };
 
@@ -113,6 +116,7 @@ export function LiveBlogSocialProvider({
   initial,
   readerQuest,
   trackReading,
+  readMinutes,
   children,
 }: Props) {
   const { viewer, reload } = useBlogViewer(blogKey, ownerKey);
@@ -128,7 +132,7 @@ export function LiveBlogSocialProvider({
     trackReading,
     countsAsReader: countsAsReader(trackReading, viewer),
   };
-  useBlogViewed(page, ownerKey, readerQuest);
+  useBlogViewed(page, ownerKey, readerQuest, readMinutes);
 
   return (
     <BlogPageContext.Provider value={page}>

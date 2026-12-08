@@ -6,11 +6,19 @@ import { Button } from '@/design-system/components/Button';
 import { PinIcon } from '@/design-system/components/icons';
 import { Sheet } from '@/design-system/components/Sheet';
 import { TextField } from '@/design-system/components/TextField';
+import { editorActionProperties, editorPhotoCount } from '@/features/blogs/blogEvents';
+import { track } from '@/lib/analytics/client';
 import type { GeoPlace } from '@/lib/geo';
 import { searchBlogPlaces } from './actions';
 import type { BlogDraftSaver } from './blogDraftSaver';
 import type { BlogDraftStore } from './blogDraftStore';
 import { toBlogPlace } from './blogPlace';
+
+/** blog_editor_action for Add a place / Remove place. */
+function acted(store: BlogDraftStore, action: 'add_place' | 'remove_place') {
+  const state = store.getState();
+  track('blog_editor_action', editorActionProperties(state.key, action, editorPhotoCount(state)));
+}
 
 const SEARCH_FAILED = "Couldn't search. Check your connection and try again.";
 
@@ -64,6 +72,7 @@ function PlaceSheet({ store, saver, onClose }: { store: BlogDraftStore; saver: B
 
   function choose(geo: GeoPlace) {
     store.getState().change({ place: toBlogPlace(geo) });
+    acted(store, 'add_place');
     onClose();
   }
 
@@ -109,6 +118,7 @@ function PlaceSheet({ store, saver, onClose }: { store: BlogDraftStore; saver: B
           block
           onClick={() => {
             store.getState().change({ place: undefined });
+            acted(store, 'remove_place');
             onClose();
           }}
         >

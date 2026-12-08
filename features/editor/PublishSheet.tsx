@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/design-system/components/Button';
 import { Sheet } from '@/design-system/components/Sheet';
 import { TextField } from '@/design-system/components/TextField';
-import { setScreen } from '@/lib/analytics/client';
+import { errorShownProperties } from '@/features/shell/errorEvents';
+import { currentFromScreen, setScreen, track } from '@/lib/analytics/client';
 import { routeTemplate } from '@/lib/analytics/routeTemplate';
 import { screenFor } from '@/lib/analytics/screens';
 import type { Visibility } from '@/lib/trip/schema';
@@ -80,6 +81,14 @@ export function PublishSheet({ tripKey, onClose }: Props) {
   function finish(message: string) {
     setPublishing(false);
     setError(message);
+    track(
+      'error_shown',
+      errorShownProperties({
+        type: message === CONFLICT ? 'conflict' : 'publish_or_save',
+        contentKey: tripKey,
+        fromScreen: currentFromScreen(),
+      }),
+    );
   }
 
   return (
