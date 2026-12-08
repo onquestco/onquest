@@ -230,3 +230,20 @@ export const NOTIFICATION_CHANNEL_CODE = { bell: 0, email: 1 } as const;
 
 /** comment_deleted.deleted_by (events.csv). Only the content's owner can delete today. */
 export const COMMENT_DELETED_BY_CODE = { owner: 0, author: 1 } as const;
+
+// AN-10 -----------------------------------------------------------------------------------------
+
+/** share channel (share_click) */
+export const SHARE_CHANNEL_CODE = { copy_link: 0, whatsapp: 1, native: 2 } as const;
+
+/** share source (share_click) */
+export const SHARE_SOURCE_CODE = { publish_success: 0, feed_card: 1, manage_menu: 2, top_bar: 3, profile: 4 } as const;
+
+/** instagram_export.action (events.csv) */
+export const INSTAGRAM_EXPORT_ACTION_CODE = { opened: 0, download_all: 1 } as const;
+
+/** instagram_export.source (events.csv), from the export link's ?from= */
+export const INSTAGRAM_EXPORT_SOURCE_CODE = { publish_success: 0, manage_menu: 1 } as const;
+
+/** notification_click.action (events.csv) */
+export const NOTIFICATION_CLICK_ACTION_CODE = { bell_opened: 0, item_opened: 1 } as const;

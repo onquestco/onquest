@@ -15,10 +15,13 @@ import {
   FOLLOW_SOURCE_CODE,
   FROM_SCREEN_CODE,
   FULLSCREEN_VIA_CODE,
+  INSTAGRAM_EXPORT_ACTION_CODE,
+  INSTAGRAM_EXPORT_SOURCE_CODE,
   LANDING_PAGE_CODE,
   LEGAL_PAGE_CODE,
   LEGAL_SOURCE_CODE,
   NOTIFICATION_CHANNEL_CODE,
+  NOTIFICATION_CLICK_ACTION_CODE,
   NOTIFICATION_KIND_CODE,
   PAGE_TURN_DIRECTION_CODE,
   PAGE_TURN_VIA_CODE,
@@ -32,6 +35,8 @@ import {
   QUEST_PHOTO_ACTION_CODE,
   QUEST_SOURCE_CODE,
   REFERRER_CODE,
+  SHARE_CHANNEL_CODE,
+  SHARE_SOURCE_CODE,
   SIGN_IN_SOURCE_CODE,
   TEMPLATE_CODE,
   UNAVAILABLE_REASON_CODE,
@@ -240,6 +245,19 @@ const CASES: [string, Record<string, number>, Record<string, string>][] = [
   ],
   ['notification kind', NOTIFICATION_KIND_CODE, { like: 'Like', comment: 'Comment', follow: 'Follow' }],
   ['channel (notification)', NOTIFICATION_CHANNEL_CODE, { bell: 'Bell', email: 'Email' }],
+  // AN-10
+  ['share channel', SHARE_CHANNEL_CODE, { copy_link: 'Copy link', whatsapp: 'WhatsApp', native: 'Native share sheet' }],
+  [
+    'share source',
+    SHARE_SOURCE_CODE,
+    {
+      publish_success: 'Publish success screen',
+      feed_card: 'Feed card',
+      manage_menu: '⋯ menu',
+      top_bar: 'Blog or guide page top bar',
+      profile: 'Profile',
+    },
+  ],
 ];
 
 /** The "N = Meaning / …" list in an events.csv property description, as code → meaning. */
@@ -318,6 +336,20 @@ const DESCRIBED: [string, string, Record<string, number>, Record<string, string>
     'deleted_by',
     COMMENT_DELETED_BY_CODE,
     { owner: 'Content owner', author: 'Comment author (reserved)' },
+  ],
+  // AN-10
+  [
+    'instagram_export',
+    'action',
+    INSTAGRAM_EXPORT_ACTION_CODE,
+    { opened: 'Export screen opened', download_all: "'Download all' tapped" },
+  ],
+  ['instagram_export', 'source', INSTAGRAM_EXPORT_SOURCE_CODE, { publish_success: 'Publish success screen', manage_menu: '⋯ menu' }],
+  [
+    'notification_click',
+    'action',
+    NOTIFICATION_CLICK_ACTION_CODE,
+    { bell_opened: 'Bell opened', item_opened: 'Item or email link opened' },
   ],
 ];
 
