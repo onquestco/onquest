@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expectNoProblems, validateEvent } from '@/lib/analytics/validate';
+import { expectNoProblems } from '@/lib/analytics/validate';
 import type { NotificationItem } from '@/lib/social/schema';
 import { bellOpenedProperties, itemOpenedProperties } from './notificationClickEvents';
 
@@ -31,9 +31,9 @@ describe('notification_click', () => {
     for (const text of ['Nice', 'Sam', 'sam', 'Goa', '/@riya']) expect(sent).not.toContain(text);
   });
 
-  it('the bell: unread count; kind, content and age don’t apply and are left out (still sent)', () => {
-    const { properties, problems } = validateEvent('notification_click', bellOpenedProperties(3));
+  it('the bell: unread count; kind, content and age don’t apply (null when action = 0)', () => {
+    const properties = bellOpenedProperties(3);
     expect(properties).toEqual({ action: 0, channel: 0, unread_count: 3 });
-    expect(problems).toEqual(['content_type: missing', 'age_hours: missing']);
+    expectNoProblems('notification_click', properties);
   });
 });

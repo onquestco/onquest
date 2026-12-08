@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ConfirmDialog } from '@/design-system/components/ConfirmDialog';
 import { ChevronIcon } from '@/design-system/components/icons';
 import { Segmented } from '@/design-system/components/Segmented';
@@ -11,10 +11,12 @@ import { Toast } from '@/design-system/components/Toast';
 import { TopBar } from '@/design-system/components/TopBar';
 import { clearLocalDrafts } from '@/features/blog-editor/localDraft';
 import { WhatIsAQuestSheet } from '@/features/home/WhatIsAQuestSheet';
+import { track } from '@/lib/analytics/client';
 import type { ProfileSettings } from '@/lib/profile/schema';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import { saveSettings, signOut } from './actions';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { settingsViewedProperties } from './settingsEvents';
 
 type Props = { email: string; settings: ProfileSettings; savedAt: string };
 
@@ -65,6 +67,14 @@ export function SettingsView({ email, settings: initial, savedAt }: Props) {
   const [dialog, setDialog] = useState<'signout' | 'delete' | 'explain' | null>(null);
   const latestSavedAt = useRef(savedAt);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const viewed = useRef(false);
+
+  // settings_viewed once per visit; the gear on your profile says so with ?from=profile.
+  useEffect(() => {
+    if (viewed.current) return;
+    viewed.current = true;
+    track('settings_viewed', settingsViewedProperties(new URLSearchParams(window.location.search).get('from')));
+  }, []);
 
   function change<Name extends keyof ProfileSettings>(name: Name, value: ProfileSettings[Name]) {
     const before = settings[name];
@@ -161,7 +171,11 @@ export function SettingsView({ email, settings: initial, savedAt }: Props) {
             <RowText label="What's a Quest?" />
             {chevron}
           </button>
-          <a href={`mailto:${SUPPORT_EMAIL}?subject=OnQuest%20feedback`} className={row}>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}?subject=OnQuest%20feedback`}
+            onClick={() => track('feedback_click', {})}
+            className={row}
+          >
             <RowText label="Send feedback" hint="Tell the OnQuest team what to fix" />
             {chevron}
           </a>
@@ -180,7 +194,14 @@ export function SettingsView({ email, settings: initial, savedAt }: Props) {
             <RowText label="Sign out" />
             {chevron}
           </button>
-          <button type="button" className={row} onClick={() => setDialog('delete')}>
+          <button
+            type="button"
+            className={row}
+            onClick={() => {
+              track('account_delete_click', {});
+              setDialog('delete');
+            }}
+          >
             <RowText label="Delete account" danger />
           </button>
         </Section>

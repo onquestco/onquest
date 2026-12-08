@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Contour } from '@/design-system/components/Contour';
+import { errorShownProperties } from '@/features/shell/errorEvents';
+import { currentFromScreen, track } from '@/lib/analytics/client';
 import { describeQuest, nameLocations, reportCreateProgress, writeCaptions } from './arrangeActions';
 import { arrangeQuest, type ArrangeStep } from './arrangeQuest';
 import { withCaptions } from './captionTargets';
@@ -111,6 +113,8 @@ export function Arranging({ tripKey, arrangedBefore }: Props) {
       }).catch(() => undefined);
       if (result.failed) {
         setFailed(true);
+        // The fallback layout carries on by itself: nothing for the person to do.
+        track('error_shown', errorShownProperties({ type: 'arranging', contentKey: tripKey, fromScreen: currentFromScreen() }));
         await new Promise((resolve) => setTimeout(resolve, FALLBACK_SHOW_MS));
       }
       router.replace(`/quests/${tripKey}/review`);

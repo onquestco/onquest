@@ -4,6 +4,8 @@ import type { ChangeEvent } from 'react';
 import { useStore } from 'zustand';
 import { PlusIcon } from '@/design-system/components/icons';
 import { Toast } from '@/design-system/components/Toast';
+import { editorActionProperties, type EditorAction } from '@/features/blogs/blogEvents';
+import { track } from '@/lib/analytics/client';
 import { BLOG_MAX_PHOTOS } from '@/lib/blog/limits';
 import { photoUrls } from '@/lib/storage';
 import type { BlogDraftStore } from './blogDraftStore';
@@ -21,12 +23,28 @@ export function PhotoRow({ store }: { store: BlogDraftStore }) {
   const previews = useStore(store, (state) => state.previews);
   const folder = useStore(store, (state) => state.photoFolder);
   const { add, retry, removeWaiting, removeFromBlog, move, message, clearMessage } = useBlogPhotos(store);
-  const { drag, listRef, handlers } = usePhotoDrag(move);
   const count = photos.length + pending.length;
+  const acted = (action: EditorAction, photoCount: number, blocked = false) =>
+    track('blog_editor_action', editorActionProperties(store.getState().key, action, photoCount, blocked));
+  const reorder = (from: number, to: number) => {
+    move(from, to);
+    acted('reorder_photos', count);
+  };
+  const { drag, listRef, handlers } = usePhotoDrag(reorder);
 
   function choose(event: ChangeEvent<HTMLInputElement>) {
-    add(Array.from(event.target.files ?? []));
+    const files = Array.from(event.target.files ?? []);
+    add(files);
     event.target.value = ''; // so the same photo can be picked again after removing it
+    // Past the limit, the extra photos are refused (blocked_flg); the rest are added.
+    if (files.length > 0) {
+      acted('add_photos', Math.min(count + files.length, BLOG_MAX_PHOTOS), count + files.length > BLOG_MAX_PHOTOS);
+    }
+  }
+
+  function removed(remove: () => void) {
+    remove();
+    acted('remove_photo', count - 1);
   }
 
   return (
@@ -54,8 +72,8 @@ export function PhotoRow({ store }: { store: BlogDraftStore }) {
             dragging={drag?.from === index}
             dropTarget={drag !== null && drag.over === index && drag.from !== index}
             pointer={handlers}
-            onMove={(to) => move(index, to)}
-            onRemove={() => removeFromBlog(photo.id)}
+            onMove={(to) => reorder(index, to)}
+            onRemove={() => removed(() => removeFromBlog(photo.id))}
           />
         ))}
         {pending.map((photo, index) => (
@@ -64,7 +82,7 @@ export function PhotoRow({ store }: { store: BlogDraftStore }) {
             photo={photo}
             number={photos.length + index + 1}
             onRetry={() => retry(photo.uploadId)}
-            onRemove={() => removeWaiting(photo.uploadId)}
+            onRemove={() => removed(() => removeWaiting(photo.uploadId))}
           />
         ))}
       </ul>

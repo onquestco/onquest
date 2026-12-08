@@ -39,12 +39,13 @@ describe('taxonomy.ts', () => {
     expect(generated('taxonomy.ts')).toBe(expected);
   });
 
-  it('has the sheet’s 72 events: 1 Live, 14 renamed, 57 to build', () => {
+  // AN-13 built the last of them: every event is Live (the sheet had 1 Live, 14 renamed, 57 to build).
+  it('has the sheet’s 72 events, all Live', () => {
     const statuses = new Map(readEventRows(csv('v2/events')).map((row) => [row.event, row.status]));
     const count = (status: string) => [...statuses.values()].filter((value) => value === status).length;
     expect(Object.keys(EVENTS)).toHaveLength(72);
     expect(statuses.size).toBe(72);
-    expect([count('Live'), count('Live – rename'), count('To build')]).toEqual([1, 14, 57]);
+    expect([count('Live'), count('Live – rename'), count('To build')]).toEqual([72, 0, 0]);
   });
 
   it('reads ranges, open ranges, code values, string values and comma lists', () => {
@@ -106,17 +107,16 @@ describe('taxonomy.ts', () => {
     const sheet = 'sheet wording';
     expect(optional).toEqual({
       'app_opened.utm_source': 'permanent',
-      'blog_editor_action.blocked_flg': 'temporary',
-      'blog_editor_action.photo_count': 'temporary',
       'blog_published.minutes_since_start': 'permanent',
       'blog_unavailable.blog_id': sheet,
-      'blog_viewed.read_time_min': 'temporary',
       'blog_viewed.source': 'permanent',
       'create_quest_click.content_id': sheet,
       'error_shown.attempt': 'permanent',
       'error_shown.content_id': sheet,
       'guide_viewed.source': 'permanent',
       'instagram_export.slide_count': sheet,
+      'notification_click.age_hours': sheet,
+      'notification_click.content_type': sheet,
       'notification_click.kind': sheet,
       'photo_limit_hit.quest_id': sheet,
       'profile_tab_click.filter': sheet,

@@ -52,6 +52,17 @@ import {
   SEARCH_TRIGGER_CODE,
   TAB_CODE,
   WHATS_A_QUEST_SOURCE_CODE,
+  BLOG_FORMAT_CODE,
+  BLOG_START_CLICK_LOC_CODE,
+  ERROR_ACTION_CODE,
+  ERROR_TYPE_CODE,
+  FOLLOW_LIST_CODE,
+  FORMAT_VIA_CODE,
+  PROFILE_SOURCE_CODE,
+  PROFILE_TAB_CODE,
+  PROFILE_TAB_SCREEN_CODE,
+  QUEST_FILTER_CODE,
+  SETTINGS_SOURCE_CODE,
 } from './codes';
 import { parseCsv, readEventRows } from './taxonomyFromCsv';
 
@@ -279,6 +290,45 @@ const CASES: [string, Record<string, number>, Record<string, string>][] = [
   ],
   // AN-12
   ['tab', TAB_CODE, { home: 'Home', explore: 'Explore', create: 'Create (+)', quests: 'Quests', profile: 'Profile' }],
+  // AN-13
+  [
+    'error_type',
+    ERROR_TYPE_CODE,
+    {
+      sign_in: 'Sign-in failed',
+      photo_upload: 'Photo upload failed',
+      arranging: 'Arranging failed',
+      publish_or_save: 'Publish or save failed',
+      offline: 'Offline',
+      conflict: 'changed on another device',
+      page_load: 'Page failed to load',
+    },
+  ],
+  [
+    'blog format',
+    BLOG_FORMAT_CODE,
+    {
+      bold: 'Bold',
+      italic: 'Italic',
+      strike: 'Strikethrough',
+      code: 'Code',
+      h1: 'Heading 1',
+      h2: 'Heading 2',
+      h3: 'Heading 3',
+      bullet: 'Bulleted list',
+      numbered: 'Numbered list',
+      quote: 'Quote',
+      link: 'Link',
+      spoiler: 'Spoiler',
+      undo: 'Undo',
+      redo: 'Redo',
+    },
+  ],
+  [
+    'blog click_loc',
+    BLOG_START_CLICK_LOC_CODE,
+    { create: 'Write a blog', write_your_own: 'Write your own', blogs_empty: 'Quests tab → Blogs empty state' },
+  ],
 ];
 
 /** The "N = Meaning / …" list in an events.csv property description, as code → meaning. */
@@ -384,6 +434,32 @@ const DESCRIBED: [string, string, Record<string, number>, Record<string, string>
     { quest: 'Quest', person: 'Person', story: 'Story (guide or blog)' },
   ],
   ['guide_viewed', 'source', GUIDE_SOURCE_CODE, { explore: 'Explore', search: 'Search', shared_link: 'Shared link' }],
+  // AN-13
+  [
+    'profile_viewed',
+    'source',
+    PROFILE_SOURCE_CODE,
+    {
+      profile_tab: 'Profile tab',
+      quest_or_blog: 'Quest or blog page',
+      feed: 'Feed',
+      explore: 'Explore',
+      search: 'Search',
+      followers_list: 'Followers list',
+      shared_link: 'Shared link',
+    },
+  ],
+  ['profile_tab_click', 'screen', PROFILE_TAB_SCREEN_CODE, { profile: 'Profile', quests_tab: 'Quests tab' }],
+  ['profile_tab_click', 'tab', PROFILE_TAB_CODE, { quests: 'Quests', blogs: 'Blogs' }],
+  ['follow_list_viewed', 'list', FOLLOW_LIST_CODE, { followers: 'Followers', following: 'Following' }],
+  ['settings_viewed', 'source', SETTINGS_SOURCE_CODE, { profile_gear: 'Gear on own profile', other: 'Other' }],
+  [
+    'error_shown',
+    'action_taken',
+    ERROR_ACTION_CODE,
+    { none: 'None', retry: 'Retry', remove_photo: 'Remove photo', load_latest: 'Load the latest', dismissed: 'Dismissed' },
+  ],
+  ['blog_format_click', 'via', FORMAT_VIA_CODE, { toolbar: 'Toolbar', shortcut: 'Keyboard shortcut' }],
 ];
 
 describe('codes.ts', () => {
@@ -403,6 +479,16 @@ describe('codes.ts', () => {
     for (const [name, code] of Object.entries(codes)) {
       expect({ name, meaning: sheet.get(code) }).toEqual({ name, meaning: words[name] });
     }
+  });
+
+  it('profile_tab_click.filter follows the sheet’s description (Quests tab only)', () => {
+    const row = readEventRows(read('events')).find(
+      (candidate) => candidate.event === 'profile_tab_click' && candidate.property === 'filter',
+    );
+    expect(row?.description).toBe(
+      `Quests tab only: ${QUEST_FILTER_CODE.all} = All / ${QUEST_FILTER_CODE.published} = Published / ` +
+        `${QUEST_FILTER_CODE.drafts} = Drafts; null on profile`,
+    );
   });
 
   it('platform follows common.csv (it has no code list)', () => {

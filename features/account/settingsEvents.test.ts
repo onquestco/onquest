@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expectNoProblems } from '@/lib/analytics/validate';
-import { changedSettings, settingChangedProperties } from './settingsEvents';
+import { changedSettings, settingChangedProperties, settingsViewedProperties } from './settingsEvents';
 
 describe('setting_changed', () => {
   it('each switch as true / false, from Settings or an email stop link', () => {
@@ -37,5 +37,14 @@ describe('setting_changed', () => {
   it('settings that couldn’t be read: every setting in the change counts', () => {
     expect(changedSettings(undefined, { emailOnLike: true, showPlaces: true })).toEqual(['emailOnLike', 'showPlaces']);
     expect(changedSettings({ emailOnLike: 'not a boolean' }, { emailOnLike: true })).toEqual(['emailOnLike']);
+  });
+});
+
+describe('settings_viewed', () => {
+  it('the gear on your profile (?from=profile), else other', () => {
+    expect(settingsViewedProperties('profile')).toEqual({ source: 0 });
+    expect(settingsViewedProperties(null)).toEqual({ source: 1 });
+    expect(settingsViewedProperties('elsewhere')).toEqual({ source: 1 });
+    expectNoProblems('settings_viewed', settingsViewedProperties('profile'));
   });
 });

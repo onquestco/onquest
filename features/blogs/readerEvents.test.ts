@@ -47,6 +47,7 @@ describe('reader events (analytics v2)', () => {
       signedIn: false,
       referrer: 'instagram',
       hasQuest: true,
+      readMinutes: 4,
     });
     expect(properties).toEqual({
       blog_id: view.blogKey,
@@ -55,6 +56,7 @@ describe('reader events (analytics v2)', () => {
       signed_in_flg: false,
       referrer: 2,
       has_quest_flg: true,
+      read_time_min: 4,
     });
     expectNoProblems('blog_viewed', properties);
     const codes = { none: 0, whatsapp: 1, instagram: 2, other: 3 } as const;
@@ -65,6 +67,7 @@ describe('reader events (analytics v2)', () => {
         signedIn: true,
         referrer,
         hasQuest: false,
+        readMinutes: 1,
       });
       expect(sent.referrer).toBe(code);
       expectNoProblems('blog_viewed', sent);

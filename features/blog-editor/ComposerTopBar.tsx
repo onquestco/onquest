@@ -4,6 +4,8 @@ import { useStore } from 'zustand';
 import { Button } from '@/design-system/components/Button';
 import { BackIcon, CloseIcon } from '@/design-system/components/icons';
 import { ProgressRing } from '@/design-system/components/ProgressRing';
+import { editorActionProperties, editorPhotoCount } from '@/features/blogs/blogEvents';
+import { track } from '@/lib/analytics/client';
 import type { BlogDraftState, BlogDraftStore } from './blogDraftStore';
 import type { PostCheck } from './postRules';
 
@@ -49,7 +51,11 @@ export function ComposerTopBar({ store, check, posting, onClose, onPreview, onPo
         ) : (
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => {
+              const state = store.getState();
+              track('blog_editor_action', editorActionProperties(state.key, 'close', editorPhotoCount(state)));
+              onClose();
+            }}
             aria-label="Close"
             className="flex size-11 shrink-0 items-center justify-center text-ink focus-visible:outline-2 focus-visible:outline-brand-strong"
           >

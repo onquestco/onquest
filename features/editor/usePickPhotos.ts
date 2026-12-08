@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { track } from '@/lib/analytics/client';
+import { errorShownProperties } from '@/features/shell/errorEvents';
+import { currentFromScreen, track } from '@/lib/analytics/client';
 import { MAX_PHOTOS } from '@/lib/trip/limits';
 import { photoLimitProperties } from './createFlowProperties';
 import { createUploadQueue, type PickedPhoto, type UploadDeps, type UploadFailure } from './upload';
@@ -41,6 +42,9 @@ export function usePickPhotos(tripKey: string, deps: () => UploadDeps) {
     [],
   );
 
+  // Failed uploads per photo, for error_shown.attempt.
+  const failures = useRef(new Map<string, number>());
+
   const queueRef = useRef<ReturnType<typeof createUploadQueue>>(null);
   const queue = () => {
     queueRef.current ??= createUploadQueue(tripKey, deps(), {
@@ -51,13 +55,27 @@ export function usePickPhotos(tripKey: string, deps: () => UploadDeps) {
         ]),
       onProcessed: (uploadId, photo) => patch(uploadId, { status: 'uploading', photo }),
       onUploaded: (uploadId) => patch(uploadId, { status: 'done', failure: undefined }),
-      onFailed: (uploadId, failure) => patch(uploadId, { status: 'failed', failure }),
+      onFailed: (uploadId, failure) => {
+        patch(uploadId, { status: 'failed', failure });
+        const attempt = (failures.current.get(uploadId) ?? 0) + 1;
+        failures.current.set(uploadId, attempt);
+        // No key yet: the draft is made on Next (as quest_create_abandoned on this screen).
+        track('error_shown', errorShownProperties({ type: 'photo_upload', attempt, fromScreen: currentFromScreen() }));
+      },
     });
     return queueRef.current;
   };
 
   useEffect(() => {
-    const update = () => setOnline(navigator.onLine);
+    let wasOnline = true;
+    const update = () => {
+      setOnline(navigator.onLine);
+      // "Waiting for a connection…" appears: once each time the connection drops.
+      if (wasOnline && !navigator.onLine) {
+        track('error_shown', errorShownProperties({ type: 'offline', fromScreen: currentFromScreen() }));
+      }
+      wasOnline = navigator.onLine;
+    };
     update();
     window.addEventListener('online', update);
     window.addEventListener('offline', update);

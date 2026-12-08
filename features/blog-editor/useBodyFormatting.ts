@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { useStore } from 'zustand';
+import { formatClickProperties } from '@/features/blogs/blogEvents';
+import { track } from '@/lib/analytics/client';
 import type { BlogDraftStore } from './blogDraftStore';
 import {
   activeFormats,
@@ -98,7 +100,9 @@ export function useBodyFormatting(
     show(result);
   }
 
-  function run(command: ToolbarCommand) {
+  /** A toolbar button (the toolbar passes only the command) or its keyboard shortcut. */
+  function run(command: ToolbarCommand, via: 'toolbar' | 'shortcut' = 'toolbar') {
+    track('blog_format_click', formatClickProperties(store.getState().key, command, via));
     const before = current();
     if (command === 'undo' || command === 'redo') {
       const snapshot = command === 'undo' ? history.undo() : history.redo();
@@ -164,7 +168,7 @@ export function useBodyFormatting(
       const command = shortcutCommand(event);
       if (command) {
         event.preventDefault();
-        return run(command);
+        return run(command, 'shortcut');
       }
       if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return;
       const before = current();

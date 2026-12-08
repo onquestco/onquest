@@ -130,13 +130,13 @@ export const EVENTS = {
       },
       "photo_count": {
         "type": "INT64",
-        "required": false,
+        "required": true,
         "min": 0,
         "max": 10
       },
       "blocked_flg": {
         "type": "BOOL",
-        "required": false
+        "required": true
       }
     }
   },
@@ -334,7 +334,7 @@ export const EVENTS = {
       },
       "read_time_min": {
         "type": "INT64",
-        "required": false
+        "required": true
       }
     }
   },
@@ -892,7 +892,7 @@ export const EVENTS = {
       },
       "content_type": {
         "type": "INT64",
-        "required": true,
+        "required": false,
         "values": [
           0,
           1,
@@ -905,7 +905,7 @@ export const EVENTS = {
       },
       "age_hours": {
         "type": "INT64",
-        "required": true
+        "required": false
       }
     }
   },

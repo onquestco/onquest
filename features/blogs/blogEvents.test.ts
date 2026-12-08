@@ -9,6 +9,10 @@ import {
   draftDeletedProperties,
   draftSavedProperties,
   editorActionProperties,
+  editorPhotoCount,
+  blogStartSource,
+  blogUnavailableProperties,
+  formatClickProperties,
   likedProperties,
   postedDeletedProperties,
   publishedProperties,
@@ -41,17 +45,55 @@ describe('blog_create_started', () => {
     expect(createStartedProperties(KEY, 'create')).toEqual({ blog_id: KEY, click_loc: 0 });
     expect(createStartedProperties(KEY, 'write_your_own')).toEqual({ blog_id: KEY, click_loc: 1 });
     expectNoProblems('blog_create_started', createStartedProperties(KEY, 'write_your_own'));
+    // "Write a blog" in an empty Blogs list (AN-13).
+    expect(createStartedProperties(KEY, 'blogs_empty')).toEqual({ blog_id: KEY, click_loc: 2 });
+    expectNoProblems('blog_create_started', createStartedProperties(KEY, 'blogs_empty'));
+  });
+
+  it('reads ?source= from the URL; anything unknown is the Create menu', () => {
+    expect(blogStartSource('write_your_own')).toBe('write_your_own');
+    expect(blogStartSource('blogs_empty')).toBe('blogs_empty');
+    expect(blogStartSource('create')).toBe('create');
+    expect(blogStartSource(undefined)).toBe('create');
+    expect(blogStartSource('<script>')).toBe('create');
   });
 });
 
 describe('blog_editor_action', () => {
-  it('Link a Quest, Remove linked Quest and Preview (was blog_quest_linked, blog_previewed)', () => {
-    expect(editorActionProperties(KEY, 'link_quest')).toEqual({ blog_id: KEY, action: 3 });
-    expect(editorActionProperties(KEY, 'remove_quest')).toEqual({ blog_id: KEY, action: 7 });
-    expect(editorActionProperties(KEY, 'preview')).toEqual({ blog_id: KEY, action: 5 });
-    for (const action of ['link_quest', 'remove_quest', 'preview'] as const) {
-      expectNoProblems('blog_editor_action', editorActionProperties(KEY, action));
+  it('every action, with the photos after it (was blog_quest_linked, blog_previewed)', () => {
+    expect(editorActionProperties(KEY, 'link_quest', 2)).toEqual({
+      blog_id: KEY,
+      action: 3,
+      photo_count: 2,
+      blocked_flg: false,
+    });
+    const codes = {
+      add_photos: 0,
+      remove_photo: 1,
+      add_place: 2,
+      link_quest: 3,
+      create_quest: 4,
+      preview: 5,
+      close: 6,
+      remove_quest: 7,
+      reorder_photos: 8,
+      remove_place: 9,
+    } as const;
+    for (const [action, code] of Object.entries(codes) as [keyof typeof codes, number][]) {
+      const properties = editorActionProperties(KEY, action, 4);
+      expect(properties.action).toBe(code);
+      expectNoProblems('blog_editor_action', properties);
     }
+  });
+
+  it('an 11th photo is refused: blocked, and the blog still holds 10', () => {
+    const properties = editorActionProperties(KEY, 'add_photos', 10, true);
+    expect(properties).toMatchObject({ action: 0, photo_count: 10, blocked_flg: true });
+    expectNoProblems('blog_editor_action', properties);
+  });
+
+  it('counts saved photos and ones still uploading', () => {
+    expect(editorPhotoCount({ document: { photos: [1, 2] }, pending: [3] })).toBe(3);
   });
 });
 
@@ -223,5 +265,40 @@ describe('comment_posted (was blog_comment_posted)', () => {
     expectNoProblems('comment_posted', properties);
     expectNoProblems('comment_posted', commentPostedProperties(KEY, 'x'.repeat(300), OWNER, OWNER));
     expect(commentPostedProperties(KEY, 'Thanks!', OWNER, OWNER).is_owner_flg).toBe(true);
+  });
+});
+
+describe('blog_format_click', () => {
+  it('each toolbar command, from the toolbar or its shortcut', () => {
+    expect(formatClickProperties(KEY, 'bold', 'shortcut')).toEqual({ blog_id: KEY, format: 0, via: 1 });
+    const commands = [
+      'bold',
+      'italic',
+      'strike',
+      'code',
+      'h1',
+      'h2',
+      'h3',
+      'bullet',
+      'numbered',
+      'quote',
+      'link',
+      'spoiler',
+      'undo',
+      'redo',
+    ] as const;
+    commands.forEach((command, code) => {
+      const properties = formatClickProperties(KEY, command, 'toolbar');
+      expect(properties.format).toBe(code);
+      expectNoProblems('blog_format_click', properties);
+    });
+  });
+});
+
+describe('blog_unavailable', () => {
+  it('the reason and whether the reader looks signed in; no blog_id on a cached page', () => {
+    expect(blogUnavailableProperties('private', true)).toEqual({ reason: 0, signed_in_flg: true });
+    expect(blogUnavailableProperties('removed', false)).toEqual({ reason: 1, signed_in_flg: false });
+    expectNoProblems('blog_unavailable', blogUnavailableProperties('removed', false));
   });
 });

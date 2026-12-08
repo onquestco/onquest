@@ -3,12 +3,18 @@ import { SiteFooter } from '@/features/shell/SiteFooter';
 import type { ProfileView as Profile } from './getProfile';
 import { ProfileHeader } from './ProfileHeader';
 import { ProfileSections } from './ProfileSections';
+import { ProfileViewed } from './ProfileViewed';
 import { ProfileTopBar, ProfileViewerProvider } from './ProfileViewerContext';
 
 /** Screen 15: who they are, their numbers, places, and their public Quests and blogs (M15, M22, B12). */
 export function ProfileView({ profile }: { profile: Profile }) {
   return (
     <ProfileViewerProvider profileKey={profile.key}>
+      <ProfileViewed
+        profileKey={profile.key}
+        publicQuestCount={profile.stats.quests}
+        blogCount={profile.blogs.length}
+      />
       <ProfileTopBar handle={profile.handle} />
       <ProfileHeader profile={profile} />
       <main className="mx-auto flex max-w-lg md:max-w-3xl flex-col gap-3 px-4 pt-3 pb-28">

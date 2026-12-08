@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { useStore } from 'zustand';
 import { Button } from '@/design-system/components/Button';
 import { Toast } from '@/design-system/components/Toast';
-import { editorActionProperties } from '@/features/blogs/blogEvents';
+import { editorActionProperties, editorPhotoCount } from '@/features/blogs/blogEvents';
 import { track } from '@/lib/analytics/client';
 import type { QuestCard } from '@/lib/trip/cards';
 import { discardBlogDraft } from './actions';
@@ -95,7 +95,8 @@ function ComposerScreen({ store, saver, quests, writer }: ScreenProps) {
   }
 
   function preview() {
-    track('blog_editor_action', editorActionProperties(store.getState().key, 'preview'));
+    const state = store.getState();
+    track('blog_editor_action', editorActionProperties(state.key, 'preview', editorPhotoCount(state)));
     store.getState().setMode('preview');
     window.scrollTo({ top: 0 });
   }
