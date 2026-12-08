@@ -261,3 +261,20 @@ export const SETTING_CODE = {
 
 /** setting_changed.source (events.csv) */
 export const SETTING_SOURCE_CODE = { settings: 0, email_link: 1 } as const;
+
+// AN-12 -----------------------------------------------------------------------------------------
+
+/** tab (tab_click) */
+export const TAB_CODE = { home: 0, explore: 1, create: 2, quests: 3, profile: 4 } as const;
+
+/** whats_a_quest_click.source (events.csv) */
+export const WHATS_A_QUEST_SOURCE_CODE = { home_banner: 0, settings: 1 } as const;
+
+/** search.trigger (events.csv) */
+export const SEARCH_TRIGGER_CODE = { typed: 0, chip: 1 } as const;
+
+/** search_result_click.result_type (events.csv) */
+export const SEARCH_RESULT_TYPE_CODE = { quest: 0, person: 1, story: 2 } as const;
+
+/** guide_viewed.source (events.csv): the ?src=<code> on in-app guide links (withSrc in src.ts). */
+export const GUIDE_SOURCE_CODE = { explore: 0, search: 1, shared_link: 2 } as const;
