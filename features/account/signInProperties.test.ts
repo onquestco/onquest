@@ -22,6 +22,8 @@ describe('sign_in_click', () => {
     [{ next: '/blogs/new?source=write_your_own' }, 2],
     [{ next: '/@riya/goa', intent: 'like' as const, ref: QUEST_KEY }, 3],
     [{ next: '/@riya', source: 'other' as const }, 3],
+    // The signed-out Create tab (AppBottomBar): an other interaction, not Make your own Quest.
+    [{ next: '/quests/new', intent: 'make_your_own' as const, source: 'other' as const }, 3],
   ])('%j is source %i', (signInReturn, source) => {
     const properties = signInClickProperties('email_link', signInReturn, NOW);
     expectNoProblems('sign_in_click', properties);

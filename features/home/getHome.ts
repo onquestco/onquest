@@ -1,4 +1,5 @@
 import { withPublicExcerpt } from '@/features/blogs/cardExcerpts';
+import { followingCount } from '@/features/trip-page/contentFacts';
 import { toHomeFeedItems, toQuestCards } from '@/lib/social/cardRows';
 import type { FeedPage } from '@/lib/social/schema';
 import { createServerSupabase } from '@/lib/supabase/server';
@@ -26,6 +27,11 @@ export async function getFeedPage(now: string, offset: number): Promise<FeedPage
     toHomeFeedItems(data).map((item) => (item.type === 'blog' ? withPublicExcerpt(item) : item)),
   );
   return { items, nextOffset: items.length === FEED_PAGE_SIZE ? offset + items.length : null, now };
+}
+
+/** How many people the person follows, for home_viewed; undefined if it can't be read. */
+export async function getFollowingCount(userKey: string): Promise<number | undefined> {
+  return followingCount(await createServerSupabase(), userKey);
 }
 
 async function getSuggestions(limit: number): Promise<QuestCard[]> {

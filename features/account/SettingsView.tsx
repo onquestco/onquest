@@ -194,7 +194,7 @@ export function SettingsView({ email, settings: initial, savedAt }: Props) {
           onCancel={() => setDialog(null)}
         />
         {dialog === 'delete' && <DeleteAccountDialog onClose={() => setDialog(null)} />}
-        {dialog === 'explain' && <WhatIsAQuestSheet onClose={() => setDialog(null)} />}
+        {dialog === 'explain' && <WhatIsAQuestSheet source="settings" onClose={() => setDialog(null)} />}
         {notice && <Toast message={notice} onDismiss={() => setNotice(undefined)} />}
       </main>
     </>

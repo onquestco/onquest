@@ -47,6 +47,11 @@ import {
   VIEW_EXIT_CODE,
   VISIBILITY_CODE,
   WELCOME_ACTION_CODE,
+  GUIDE_SOURCE_CODE,
+  SEARCH_RESULT_TYPE_CODE,
+  SEARCH_TRIGGER_CODE,
+  TAB_CODE,
+  WHATS_A_QUEST_SOURCE_CODE,
 } from './codes';
 import { parseCsv, readEventRows } from './taxonomyFromCsv';
 
@@ -272,6 +277,8 @@ const CASES: [string, Record<string, number>, Record<string, string>][] = [
       showPlaces: 'Show places on my profile',
     },
   ],
+  // AN-12
+  ['tab', TAB_CODE, { home: 'Home', explore: 'Explore', create: 'Create (+)', quests: 'Quests', profile: 'Profile' }],
 ];
 
 /** The "N = Meaning / …" list in an events.csv property description, as code → meaning. */
@@ -367,6 +374,16 @@ const DESCRIBED: [string, string, Record<string, number>, Record<string, string>
   ],
   // AN-11
   ['setting_changed', 'source', SETTING_SOURCE_CODE, { settings: 'Settings', email_link: 'One-tap stop link in an email' }],
+  // AN-12
+  ['whats_a_quest_click', 'source', WHATS_A_QUEST_SOURCE_CODE, { home_banner: 'Home banner', settings: 'Settings' }],
+  ['search', 'trigger', SEARCH_TRIGGER_CODE, { typed: 'Typed', chip: 'Place chip' }],
+  [
+    'search_result_click',
+    'result_type',
+    SEARCH_RESULT_TYPE_CODE,
+    { quest: 'Quest', person: 'Person', story: 'Story (guide or blog)' },
+  ],
+  ['guide_viewed', 'source', GUIDE_SOURCE_CODE, { explore: 'Explore', search: 'Search', shared_link: 'Shared link' }],
 ];
 
 describe('codes.ts', () => {
