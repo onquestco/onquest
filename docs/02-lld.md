@@ -40,6 +40,7 @@ app/                                  routes only, kept thin
     trips/[id]/preview/page.tsx
     trips/[id]/export/page.tsx
     settings/page.tsx
+    profile/page.tsx                  redirects to /@handle; the desktop nav's Profile link on cached pages (docs/specs/desktop-layout.md)
   auth/callback/route.ts
   sitemap.ts
   robots.ts
