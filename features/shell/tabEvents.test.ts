@@ -19,4 +19,9 @@ describe('tab_click', () => {
     expect(tabForHref('/login?next=%2Fhome', '/login?next=%2Fhome')).toBe('profile');
     expect(tabForHref('/@sam', '/@riya')).toBeUndefined();
   });
+
+  it('the desktop nav’s /profile link counts as the profile tab', () => {
+    expect(tabForHref('/profile', '/profile')).toBe('profile');
+    expect(tabForHref('/explore', '/profile')).toBe('explore');
+  });
 });
