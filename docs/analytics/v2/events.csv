@@ -41,9 +41,9 @@ area,name,user_id,anon_id,session_id,type,ts,properties [JSON key],Data type,All
 "2. Navigation, Home and notifications",notification_click,user_id,anon_id,session_id,click,server_ts,action,INT64,0 / 1,0 = Bell opened / 1 = Item or email link opened,"The bell opens the Notifications page, or a notification / email link is opened",To build,"features/shell/AppHeader.tsx (bell), features/notifications/NotificationsView.tsx (items)",Return after notification,Old names notifications_viewed + notification_opened. Email links need ?src=email to be told apart.
 "2. Navigation, Home and notifications",,,,,,,kind,INT64,0 / 1 / 2,0 = Like / 1 = Comment / 2 = Follow; null when action = 0,,,,,
 "2. Navigation, Home and notifications",,,,,,,channel,INT64,0 / 1,0 = Bell / 1 = Email,,,,,
-"2. Navigation, Home and notifications",,,,,,,content_type,INT64,0 / 1 / 2,What the item is about: 0 = Quest / 1 = Blog / 2 = Profile,,,,,
+"2. Navigation, Home and notifications",,,,,,,content_type,INT64,0 / 1 / 2,What the item is about: 0 = Quest / 1 = Blog / 2 = Profile; null when action = 0,,,,,
 "2. Navigation, Home and notifications",,,,,,,unread_count,INT64,,Unread when the bell opened (BellBadge count),,,,,
-"2. Navigation, Home and notifications",,,,,,,age_hours,INT64,,Hours since the notification was sent,,,,,
+"2. Navigation, Home and notifications",,,,,,,age_hours,INT64,,Hours since the notification was sent; null when action = 0,,,,,
 "2. Navigation, Home and notifications",notification_sent,user_id (person notified),null,null,server,server_ts,kind,INT64,0 / 1 / 2,0 = Like / 1 = Comment / 2 = Follow,"A notification is created (not for unlikes, repeat likes or your own actions), plus its email when that setting is on",To build,lib/email/notifyServer.ts (email) and the set_like / post_comment / set_follow results (bell),Return after notification,anon_id and session_id are null: sent by the server for another user.
 "2. Navigation, Home and notifications",,,,,,,channel,INT64,0 / 1,0 = Bell / 1 = Email,,,,,
 "2. Navigation, Home and notifications",,,,,,,actor_user_id,STRING,,Who liked / commented / followed,,,,,

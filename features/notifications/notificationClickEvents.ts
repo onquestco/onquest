@@ -12,13 +12,13 @@ import type { NotificationItem } from '@/lib/social/schema';
 // Notifications page, or an item in it is opened. Codes, a count and an age only: never the
 // actor, the title or the comment excerpt.
 
-/** The bell, with the unread count its badge showed. Kind, content and age don't apply (§14). */
+/** The bell, with the unread count its badge showed. Kind, content and age don't apply. */
 export function bellOpenedProperties(unread: number): EventProps<'notification_click'> {
   return {
     action: NOTIFICATION_CLICK_ACTION_CODE.bell_opened,
     channel: NOTIFICATION_CHANNEL_CODE.bell,
     unread_count: unread,
-  } as EventProps<'notification_click'>;
+  };
 }
 
 /** What a notification is about: a follow is about the follower's profile. */

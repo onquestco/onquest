@@ -83,9 +83,6 @@ export const OPTIONAL_OVERRIDES: Record<string, Override> = {
   'guide_viewed.source': { kind: 'permanent', why: 'Untagged in-app links' },
   first_seen_ts: { kind: 'permanent', why: 'Derived in BigQuery (events_clean), never sent' },
   days_since_last_sign_in: { kind: 'permanent', why: 'Derived in BigQuery (events_clean), never sent' },
-  'blog_viewed.read_time_min': { kind: 'temporary', filledBy: 'AN-13' },
-  'blog_editor_action.photo_count': { kind: 'temporary', filledBy: 'AN-13' },
-  'blog_editor_action.blocked_flg': { kind: 'temporary', filledBy: 'AN-13' },
 };
 
 const QUEST_EDIT_ACTIONS = Array.from({ length: 12 }, (_, code) => String(code));
