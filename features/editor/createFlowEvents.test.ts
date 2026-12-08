@@ -66,7 +66,11 @@ vi.mock('@/features/account/getCurrentUser', () => ({
 }));
 vi.mock('./questRows', () => ({ loadOwnTrip: mocks.loadOwnTrip, loadPublishedDocument: vi.fn() }));
 // The ⋯-menu events' reads (manageEvents.test.ts); publishQuest doesn't use them.
-vi.mock('@/features/trip-page/contentFacts', () => ({}));
+vi.mock('@/features/trip-page/contentFacts', () => ({
+  commentCount: vi.fn(),
+  createdAt: vi.fn(),
+  socialCounts: vi.fn(),
+}));
 vi.mock('./refreshTrip', () => ({ refreshQuestPages: mocks.refreshQuestPages, refreshQuestSocial: vi.fn() }));
 vi.mock('@/lib/storage', () => ({
   photoUrls: () => ({ thumb: 'thumb.webp', display: 'display.webp' }),
