@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { Avatar } from '@/design-system/components/Avatar';
 import { Button, buttonClassName } from '@/design-system/components/Button';
 import { AppBottomBar } from '@/features/shell/AppBottomBar';
+import { nativeOrCopy, shareClickProperties } from '@/features/shell/shareEvents';
+import { track } from '@/lib/analytics/client';
 import { FollowButton } from './FollowButton';
 import type { ProfileView } from './getProfile';
 import { ProfileCover } from './ProfileCover';
@@ -23,6 +25,15 @@ export function ProfileHeader({ profile }: { profile: ProfileView }) {
 
   async function shareProfile() {
     const url = `${window.location.origin}/@${handle}`;
+    // Share profile is only on your own profile.
+    track(
+      'share_click',
+      shareClickProperties(
+        { contentType: 'profile', contentId: profile.key, isOwner: true },
+        nativeOrCopy(Boolean(navigator.share)),
+        'profile',
+      ),
+    );
     try {
       if (navigator.share) await navigator.share({ title: profile.name, url });
       else {

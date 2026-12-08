@@ -1,10 +1,13 @@
 'use client';
 
+import { useParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { Button, buttonClassName } from '@/design-system/components/Button';
 import { Toast } from '@/design-system/components/Toast';
 import { TopBar } from '@/design-system/components/TopBar';
+import { shareClickProperties, type ShareChannel, type ShareTarget } from '@/features/shell/shareEvents';
 import { ShareLinkButton } from '@/features/shell/ShareLinkButton';
+import { track } from '@/lib/analytics/client';
 import { SITE_URL } from '@/lib/site';
 import type { Visibility } from '@/lib/trip/schema';
 
@@ -27,8 +30,13 @@ export function BlogShareScreen({ title, path, visibility, updated }: Props) {
   const [notice, setNotice] = useState(updated ? 'Blog updated.' : undefined);
   const clearNotice = useCallback(() => setNotice(undefined), []);
   const url = `${SITE_URL}${path}`;
+  // The route is /blogs/<key>/share: your own blog, from "Your blog is live!".
+  const { key } = useParams<{ key: string }>();
+  const target: ShareTarget = { contentType: 'blog', contentId: key, isOwner: true };
+  const shared = (channel: ShareChannel) => track('share_click', shareClickProperties(target, channel, 'publish_success'));
 
   async function copy() {
+    shared('copy_link');
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -44,7 +52,7 @@ export function BlogShareScreen({ title, path, visibility, updated }: Props) {
         label="Done"
         href="/home"
         fallback="/home"
-        right={<ShareLinkButton title={title} path={path} />}
+        right={<ShareLinkButton title={title} path={path} target={target} source="publish_success" />}
       />
       <main className="mx-auto flex min-h-svh max-w-lg flex-col gap-4 bg-surface px-4 pt-6 pb-10">
         <div className="flex flex-col items-center gap-3 pt-3 text-center">
@@ -67,6 +75,7 @@ export function BlogShareScreen({ title, path, visibility, updated }: Props) {
           href={`https://wa.me/?text=${encodeURIComponent(url)}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => shared('whatsapp')}
           className={buttonClassName({ block: true })}
         >
           Share to WhatsApp

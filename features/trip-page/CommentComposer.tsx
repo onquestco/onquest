@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { Button } from '@/design-system/components/Button';
+import { track } from '@/lib/analytics/client';
 import { COMMENT_MAX } from '@/lib/social/schema';
+import { commentBoxOpenProperties } from './commentBoxEvents';
 import { charactersLeft } from './likeCopy';
 import { signInPath } from './socialActions';
 import { subjectNoun, useQuestSocial, type SocialSubject } from './useQuestSocial';
@@ -38,9 +40,18 @@ export function CommentComposer() {
   const [error, setError] = useState<string | null>(null);
   const fieldId = useId();
 
+  // "Add a comment" tapped: signed out, the link to sign in; signed in, the first focus of the
+  // closed box. Coming back from sign-in the box is already open, so that tap isn't counted twice.
+  function opened() {
+    track(
+      'comment_box_open',
+      commentBoxOpenProperties({ subject, contentKey: tripKey, signedIn: viewer.signedIn, isOwner: viewer.isOwner }),
+    );
+  }
+
   if (!viewer.signedIn) {
     return (
-      <Link href={signInPath('comment', path, tripKey)} className={COMPOSER_PROMPT}>
+      <Link href={signInPath('comment', path, tripKey)} onClick={opened} className={COMPOSER_PROMPT}>
         Add a comment
       </Link>
     );
@@ -80,7 +91,10 @@ export function CommentComposer() {
           maxLength={COMMENT_MAX}
           value={body}
           placeholder="Add a comment"
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            if (!open) opened();
+            setOpen(true);
+          }}
           onChange={(event) => setBody(event.target.value)}
           className="min-h-11 min-w-0 flex-1 rounded-pill border border-line-control bg-surface px-4 text-body text-ink placeholder:text-ink-subtle focus:border-brand-strong focus:outline-2 focus:outline-brand-strong"
         />

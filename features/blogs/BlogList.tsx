@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Toast } from '@/design-system/components/Toast';
+import { manageMenuOpenProperties } from '@/features/shell/manageMenuEvents';
+import { currentFromScreen, track } from '@/lib/analytics/client';
 import type { BlogCard } from '@/lib/blog/cards';
 import { BlogRow } from './BlogRow';
 import { ManageBlogSheet, type ManagedBlog } from './ManageBlogSheet';
@@ -56,6 +58,19 @@ export function BlogList({ blogs: initial, own = false, onReload }: Props) {
   const managed = open ? managedFromCard(open) : null;
   const managedDraft = open ? draftFromCard(open) : null;
   const canManage = (blog: BlogCard) => own && (managedFromCard(blog) !== null || draftFromCard(blog) !== null);
+  function openMenu(blog: BlogCard) {
+    track(
+      'manage_menu_open',
+      manageMenuOpenProperties({
+        contentType: 'blog',
+        key: blog.key,
+        fromScreen: currentFromScreen(),
+        visibility: blog.visibility,
+        isDraft: blog.status === 'draft',
+      }),
+    );
+    setManaging(blog.key);
+  }
   // The last draft deleted here: show the empty state now, before the server list arrives.
   const emptied = own && initial.length > 0 && blogs.length === 0;
 
@@ -68,7 +83,7 @@ export function BlogList({ blogs: initial, own = false, onReload }: Props) {
             <BlogRow
               blog={blog}
               own={own}
-              onManage={canManage(blog) ? () => setManaging(blog.key) : undefined}
+              onManage={canManage(blog) ? () => openMenu(blog) : undefined}
             />
           </li>
         ))}

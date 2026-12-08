@@ -1,11 +1,15 @@
+'use client';
+
 import Link from 'next/link';
 import { Avatar } from '@/design-system/components/Avatar';
 import { buttonClassName } from '@/design-system/components/Button';
 import { HeartIcon } from '@/design-system/components/icons';
 import { TopBar } from '@/design-system/components/TopBar';
+import { track } from '@/lib/analytics/client';
 import { QUEST_SOURCE_CODE } from '@/lib/analytics/codes';
 import { withSrc } from '@/lib/analytics/src';
 import type { NotificationItem } from '@/lib/social/schema';
+import { itemOpenedProperties } from './notificationClickEvents';
 import { notificationHref, notificationText, timeAgo } from './notificationText';
 
 /** A Quest link carries quest_viewed's source (Notification); blog and profile links stay as they are. */
@@ -21,8 +25,13 @@ type Props = {
   olderHref?: string;
 };
 
-/** The bell's list (B-08): likes, comments and follows, newest first, unread ones tinted. */
+/**
+ * The bell's list (B-08): likes, comments and follows, newest first, unread ones tinted. A client
+ * component only so that opening an item sends notification_click.
+ */
 export function NotificationsView({ items, now, olderHref }: Props) {
+  // Unread as the page loaded (MarkSeen marks them seen right after).
+  const unread = items.filter((item) => item.unread).length;
   return (
     <main className="mx-auto flex max-w-lg flex-col">
       <TopBar title="Notifications" fallback="/home" />
@@ -39,6 +48,7 @@ export function NotificationsView({ items, now, olderHref }: Props) {
             <li key={item.key}>
               <Link
                 href={itemHref(item)}
+                onClick={() => track('notification_click', itemOpenedProperties(item, unread, new Date()))}
                 className={`flex min-h-16 items-start gap-3 border-b border-line px-4 py-3 ${item.unread ? 'bg-brand-wash' : 'bg-surface'}`}
               >
                 {item.kind === 'like' || !item.actor ? (

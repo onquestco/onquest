@@ -83,7 +83,7 @@ export function BlogFeedCard({ blog, signedIn = true }: { blog: BlogFeedItem; si
           type="button"
           className={`${pill} ml-auto`}
           aria-label={`Share ${blog.title}`}
-          onClick={() => void shareQuest(blog.title, path)}
+          onClick={() => void shareQuest(blog.title, path, { contentType: 'blog', contentId: blog.key })}
         >
           <ShareIcon />
         </button>

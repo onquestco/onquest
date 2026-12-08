@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, buttonClassName } from '@/design-system/components/Button';
 import { TopBar } from '@/design-system/components/TopBar';
+import { exportHref } from '@/features/export/exportEvents';
+import { shareClickProperties, type ShareChannel } from '@/features/shell/shareEvents';
+import { track } from '@/lib/analytics/client';
 import { SITE_URL } from '@/lib/site';
 import type { Visibility } from '@/lib/trip/schema';
 import { useDraft } from './draftStore';
@@ -35,7 +38,12 @@ export function ShareScreen({ tripKey, siteUrl }: { tripKey: string; siteUrl: st
   const url = `${siteUrl}${published.path}`;
   const shown = `${SITE_HOST}${published.path}`;
 
+  // Your own Quest, from "Your Quest is live!".
+  const shared = (channel: ShareChannel) =>
+    track('share_click', shareClickProperties({ contentType: 'quest', contentId: tripKey, isOwner: true }, channel, 'publish_success'));
+
   async function copy() {
+    shared('copy_link');
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -74,12 +82,13 @@ export function ShareScreen({ tripKey, siteUrl }: { tripKey: string; siteUrl: st
           href={`https://wa.me/?text=${encodeURIComponent(url)}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => shared('whatsapp')}
           className={buttonClassName({ block: true })}
         >
           Share to WhatsApp
         </a>
         <Link
-          href={`/quests/${tripKey}/export`}
+          href={exportHref(tripKey, 'share')}
           className={buttonClassName({ variant: 'secondary', block: true })}
         >
           Download for Instagram
