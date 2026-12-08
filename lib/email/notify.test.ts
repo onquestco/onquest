@@ -90,7 +90,7 @@ describe('notifyByEmail', () => {
       await notifyByEmail({ kind: 'like', recipientKey: OWNER, actorKey: SAM, blogKey: 'b' }, deps()),
     ).toBe('sent');
     expect(sent[0]?.subject).toBe('Someone liked your blog Goa on 15k');
-    expect(sent[0]?.text).toContain('https://onquest.in/@riya/blog/goa-on-15k?n=email');
+    expect(sent[0]?.text).toContain('https://onquest.in/@riya/blog/goa-on-15k?src=email&n=email');
     expect(
       await notifyByEmail(
         { kind: 'comment', recipientKey: OWNER, actorKey: SAM, blogKey: 'b', commentBody: 'Nice' },
