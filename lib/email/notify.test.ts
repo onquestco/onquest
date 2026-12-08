@@ -41,6 +41,25 @@ describe('notifyByEmail', () => {
     expect(sent[0]?.unsubscribeUrl).toContain('/email/unsubscribe?');
   });
 
+  it('tags the link to the page with ?src=email (analytics v2 §4.4), not the unsubscribe link', async () => {
+    await notifyByEmail({ kind: 'like', recipientKey: OWNER, tripKey: 'k' }, deps());
+    await notifyByEmail(
+      { kind: 'comment', recipientKey: OWNER, actorKey: SAM, blogKey: 'b', commentBody: 'Hi' },
+      deps(),
+    );
+    await notifyByEmail({ kind: 'follow', recipientKey: OWNER, actorKey: SAM }, deps());
+    const pages = [
+      'https://onquest.in/@riya/goa',
+      'https://onquest.in/@riya/blog/goa-on-15k',
+      'https://onquest.in/@sam',
+    ];
+    pages.forEach((page, i) => {
+      expect(sent[i]?.text).toContain(`${page}?src=email`);
+      expect(sent[i]?.html).toContain(`${page}?src=email`);
+      expect(sent[i]?.unsubscribeUrl).not.toContain('src=');
+    });
+  });
+
   it('respects the switch: the bell still shows it, no email', async () => {
     const off = deps({}, { emailOnComment: false });
     expect(
@@ -71,7 +90,7 @@ describe('notifyByEmail', () => {
       await notifyByEmail({ kind: 'like', recipientKey: OWNER, actorKey: SAM, blogKey: 'b' }, deps()),
     ).toBe('sent');
     expect(sent[0]?.subject).toBe('Someone liked your blog Goa on 15k');
-    expect(sent[0]?.text).toContain('https://onquest.in/@riya/blog/goa-on-15k?n=email');
+    expect(sent[0]?.text).toContain('https://onquest.in/@riya/blog/goa-on-15k?src=email&n=email');
     expect(
       await notifyByEmail(
         { kind: 'comment', recipientKey: OWNER, actorKey: SAM, blogKey: 'b', commentBody: 'Nice' },

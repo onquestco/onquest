@@ -1,12 +1,15 @@
 import 'server-only';
+import { trackServer } from '../analytics/server';
 import { absoluteUrl } from '../site';
 import { createAdminSupabase } from '../supabase/admin';
 import type { EmailKind } from './links';
-import { notifyByEmail, type NotifyDeps } from './notify';
+import { notificationSentProperties, type NotifiedAbout } from './notificationEvents';
+import { notifyByEmail, type NotifyDeps, type NotifyEvent } from './notify';
 import { sendWithResend } from './resend';
 
 // Wires notifyByEmail to Supabase (service role: auth.users and other people's profiles aren't
 // readable otherwise) and Resend. Called inside after(), so it never slows or fails an action.
+// Each is called only once a bell item has been written, so each also sends notification_sent.
 
 const DEFAULT_DAILY_BUDGET = 70; // of Resend's free 100 a day, so sign-in links always fit
 let warnedDay = '';
@@ -69,6 +72,23 @@ function serverDeps(): NotifyDeps {
   };
 }
 
+/**
+ * notification_sent for the bell item, then the email, then notification_sent for the email if
+ * it went out. The recipient is the event's user_id (analytics v2 §3.2).
+ */
+async function notify(event: NotifyEvent & { actorKey: string }, about: NotifiedAbout) {
+  const sent = (channel: 'bell' | 'email') =>
+    trackServer(
+      'notification_sent',
+      event.recipientKey,
+      notificationSentProperties(about, event.actorKey, channel),
+    );
+  await sent('bell');
+  const outcome = await notifyByEmail(event, serverDeps());
+  if (outcome === 'sent') await sent('email');
+  if (outcome === 'failed') console.error('Notification email failed'); // no user text, no address
+}
+
 /** Emails a Quest's owner about a like or comment (never about their own). */
 export async function notifyQuestOwner(event: {
   kind: Extract<EmailKind, 'like' | 'comment'>;
@@ -79,8 +99,10 @@ export async function notifyQuestOwner(event: {
   const admin = createAdminSupabase();
   const { data } = await admin.from('trips').select('owner_key').eq('key', event.tripKey).maybeSingle();
   if (!data || data.owner_key === event.actorKey) return;
-  const outcome = await notifyByEmail({ ...event, recipientKey: data.owner_key as string }, serverDeps());
-  if (outcome === 'failed') console.error('Notification email failed'); // no user text, no address
+  await notify(
+    { ...event, recipientKey: data.owner_key as string },
+    { kind: event.kind, content: 'quest', contentKey: event.tripKey },
+  );
 }
 
 /** Emails a blog's writer about a like or comment (never about their own; blogs spec §3.6). */
@@ -93,15 +115,16 @@ export async function notifyBlogOwner(event: {
   const admin = createAdminSupabase();
   const { data } = await admin.from('blogs').select('owner_key').eq('key', event.blogKey).maybeSingle();
   if (!data || data.owner_key === event.actorKey) return;
-  const outcome = await notifyByEmail({ ...event, recipientKey: data.owner_key as string }, serverDeps());
-  if (outcome === 'failed') console.error('Notification email failed'); // no user text, no address
+  await notify(
+    { ...event, recipientKey: data.owner_key as string },
+    { kind: event.kind, content: 'blog', contentKey: event.blogKey },
+  );
 }
 
 /** Emails someone that a person followed them (first follow only; spec C §3.3, F-B2). */
 export async function notifyFollowed(event: { followeeKey: string; followerKey: string }) {
-  const outcome = await notifyByEmail(
+  await notify(
     { kind: 'follow', recipientKey: event.followeeKey, actorKey: event.followerKey },
-    serverDeps(),
+    { kind: 'follow' },
   );
-  if (outcome === 'failed') console.error('Notification email failed');
 }

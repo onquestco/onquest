@@ -11,6 +11,7 @@ import {
 import { blogSaveError } from '@/features/blogs/blogErrors';
 import { loadOwnBlog, ownsBlog } from '@/features/blogs/blogRows';
 import { refreshBlogPages } from '@/features/blogs/refreshBlog';
+import { createdAt } from '@/features/trip-page/contentFacts';
 import { action } from '@/lib/action';
 import { trackServer } from '@/lib/analytics/server';
 import { BlogDocumentSchema } from '@/lib/blog/schema';
@@ -84,18 +85,28 @@ export const discardBlogDraft = action(z.object({ key: z.uuid() }), async ({ key
  * refused: it has its own Delete in ManageBlogSheet.
  */
 export const deleteBlogDraft = action(z.object({ key: z.uuid() }), async ({ key }, { user, db }) => {
+  // Read before the delete, which removes the archive too.
+  const firstSaved = await createdAt(db, 'blog', key);
   const result = await deleteUnpostedBlog(db, user.id, key);
   if ('error' in result) return { deleted: false as const, error: result.error };
   const { own, removed } = result;
+  const facts = { createdAt: firstSaved ?? own.blog.saved_at_text, now: new Date() };
   if (removed.slug !== null) {
     // Posted on another device between the check and the delete: delete_blog tombstoned it, so
-    // this was an ordinary owner delete of a posted blog.
+    // this was an ordinary owner delete of a posted blog. Its likes and comments weren't read.
     refreshBlogPages({ ownerKey: user.id, blogKey: key, handles: removed.handles, slugs: [removed.slug] });
-    after(() => trackServer('content_deleted', user.id, postedDeletedProperties(key)));
+    const properties = postedDeletedProperties(key, {
+      ...facts,
+      photoCount: own.draft.document.photos.length,
+      likeCount: undefined,
+      commentCount: undefined,
+    });
+    after(() => trackServer('content_deleted', user.id, properties));
     return { deleted: true as const };
   }
   // Never posted: it's on no cached page (public lists show posted blogs only), so no tags.
-  after(() => trackServer('content_deleted', user.id, draftDeletedProperties(key, own.draft.document)));
+  const properties = draftDeletedProperties(key, own.draft.document, facts);
+  after(() => trackServer('content_deleted', user.id, properties));
   return { deleted: true as const };
 });
 

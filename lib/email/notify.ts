@@ -1,3 +1,4 @@
+import { withSrc } from '../analytics/src';
 import { buildNotificationEmail } from './content';
 import { unsubscribeUrl, type EmailKind } from './links';
 import type { OutgoingEmail } from './resend';
@@ -48,8 +49,10 @@ export async function notifyByEmail(event: NotifyEvent, deps: NotifyDeps): Promi
         ? await deps.quest(event.tripKey)
         : null;
     const actor = event.kind !== 'like' && event.actorKey ? await deps.person(event.actorKey) : null;
-    const url = event.kind === 'follow' ? actor?.url : quest?.url;
-    if (!url) return 'failed';
+    const page = event.kind === 'follow' ? actor?.url : quest?.url;
+    if (!page) return 'failed';
+    // app_opened counts the visit as coming from an email (entry_type 2); the page drops the tag.
+    const url = withSrc(page, 'email');
 
     if (!(await deps.claimBudget(event.kind))) {
       deps.overBudget();

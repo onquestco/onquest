@@ -6,16 +6,20 @@ import {
   BLOG_CLICK_LOC_CODE,
   BLOG_EDITOR_ACTION_CODE,
   BLOG_LIKE_SOURCE_CODE,
+  COMMENT_DELETED_BY_CODE,
   CONTENT_TYPE_CODE,
   CREATE_OPTION_CODE,
   CREATE_STEP_CODE,
   DRAFT_RESUMED_SOURCE_CODE,
   ENTRY_TYPE_CODE,
+  FOLLOW_SOURCE_CODE,
   FROM_SCREEN_CODE,
   FULLSCREEN_VIA_CODE,
   LANDING_PAGE_CODE,
   LEGAL_PAGE_CODE,
   LEGAL_SOURCE_CODE,
+  NOTIFICATION_CHANNEL_CODE,
+  NOTIFICATION_KIND_CODE,
   PAGE_TURN_DIRECTION_CODE,
   PAGE_TURN_VIA_CODE,
   PHOTO_LIMIT_CODE,
@@ -24,6 +28,7 @@ import {
   PREVIEW_EXIT_CODE,
   QUEST_CLICK_LOC_CODE,
   QUEST_EDIT_ACTION_CODE,
+  QUEST_LIKE_SOURCE_CODE,
   QUEST_PHOTO_ACTION_CODE,
   QUEST_SOURCE_CODE,
   REFERRER_CODE,
@@ -216,6 +221,25 @@ const CASES: [string, Record<string, number>, Record<string, string>][] = [
       other: 'Other interactions',
     },
   ],
+  // AN-09
+  [
+    'like source',
+    QUEST_LIKE_SOURCE_CODE,
+    { quest_page: 'Quest or blog page', fullscreen: 'Full screen', feed: 'Feed card', after_sign_in: 'after sign-in' },
+  ],
+  [
+    'follow source',
+    FOLLOW_SOURCE_CODE,
+    {
+      profile: 'Profile',
+      quest: 'Quest or blog page',
+      explore: "Explore 'Travellers to follow'",
+      search: 'Search',
+      followers_list: 'Followers or Following list',
+    },
+  ],
+  ['notification kind', NOTIFICATION_KIND_CODE, { like: 'Like', comment: 'Comment', follow: 'Follow' }],
+  ['channel (notification)', NOTIFICATION_CHANNEL_CODE, { bell: 'Bell', email: 'Email' }],
 ];
 
 /** The "N = Meaning / …" list in an events.csv property description, as code → meaning. */
@@ -288,6 +312,13 @@ const DESCRIBED: [string, string, Record<string, number>, Record<string, string>
   ],
   ['username_rejected', 'source', USERNAME_FORM_CODE, { onboarding: 'Sign-up (onboarding)', edit_profile: 'Edit profile' }],
   ['welcome_click', 'action', WELCOME_ACTION_CODE, { skip: 'Skip', next: 'Next', get_started: 'Get started' }],
+  // AN-09
+  [
+    'comment_deleted',
+    'deleted_by',
+    COMMENT_DELETED_BY_CODE,
+    { owner: 'Content owner', author: 'Comment author (reserved)' },
+  ],
 ];
 
 describe('codes.ts', () => {

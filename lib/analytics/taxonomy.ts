@@ -214,7 +214,7 @@ export const EVENTS = {
       },
       "is_first_blog_flg": {
         "type": "BOOL",
-        "required": false
+        "required": true
       }
     }
   },
@@ -289,7 +289,7 @@ export const EVENTS = {
       },
       "days_since_post": {
         "type": "INT64",
-        "required": false
+        "required": true
       }
     }
   },
@@ -415,7 +415,7 @@ export const EVENTS = {
       },
       "owner_user_id": {
         "type": "STRING",
-        "required": false,
+        "required": true,
         "pattern": "key"
       },
       "comment_length": {
@@ -426,7 +426,7 @@ export const EVENTS = {
       },
       "is_owner_flg": {
         "type": "BOOL",
-        "required": false
+        "required": true
       }
     }
   },
@@ -453,7 +453,7 @@ export const EVENTS = {
       },
       "comment_count": {
         "type": "INT64",
-        "required": false
+        "required": true
       }
     }
   },
@@ -480,19 +480,19 @@ export const EVENTS = {
       },
       "photo_count": {
         "type": "INT64",
-        "required": false
+        "required": true
       },
       "like_count": {
         "type": "INT64",
-        "required": false
+        "required": true
       },
       "comment_count": {
         "type": "INT64",
-        "required": false
+        "required": true
       },
       "age_days": {
         "type": "INT64",
-        "required": false
+        "required": true
       }
     }
   },
@@ -515,7 +515,7 @@ export const EVENTS = {
       },
       "owner_user_id": {
         "type": "STRING",
-        "required": false,
+        "required": true,
         "pattern": "key"
       },
       "unlike_flg": {
@@ -2095,7 +2095,7 @@ export const EVENTS = {
       },
       "days_since_publish": {
         "type": "INT64",
-        "required": false
+        "required": true
       }
     }
   },

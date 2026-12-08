@@ -213,3 +213,20 @@ export const USERNAME_FORM_CODE = { onboarding: 0, edit_profile: 1 } as const;
 
 /** welcome_click.action (events.csv) */
 export const WELCOME_ACTION_CODE = { skip: 0, next: 1, get_started: 2 } as const;
+
+// AN-09 -----------------------------------------------------------------------------------------
+
+/** like source, for a Quest like (setLike's source). The blog sources are AN-02's. */
+export const QUEST_LIKE_SOURCE_CODE = { quest_page: 0, fullscreen: 1, feed: 2, after_sign_in: 3 } as const;
+
+/** follow source (user_followed), from setFollow's source. 5 = Feed is reserved in the sheet. */
+export const FOLLOW_SOURCE_CODE = { profile: 0, quest: 1, explore: 2, search: 3, followers_list: 4 } as const;
+
+/** notification kind (notification_sent; notification_click in AN-10) */
+export const NOTIFICATION_KIND_CODE = { like: 0, comment: 1, follow: 2 } as const;
+
+/** channel (notification) */
+export const NOTIFICATION_CHANNEL_CODE = { bell: 0, email: 1 } as const;
+
+/** comment_deleted.deleted_by (events.csv). Only the content's owner can delete today. */
+export const COMMENT_DELETED_BY_CODE = { owner: 0, author: 1 } as const;
