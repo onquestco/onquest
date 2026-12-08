@@ -83,6 +83,14 @@ export function serverPayload(
 
 const NO_HEADERS: HeaderReader = { get: () => null };
 
+/**
+ * A request treated as having no session: the email stop link (a signed link, spec §4.2). The
+ * browser that opens it may be signed in, but the event mustn't carry its user_info or device ids.
+ */
+export function withoutSession(request: ServerRequest): ServerRequest {
+  return { ...request, session: null, device: null };
+}
+
 /** This request's headers, session and analytics cookie, or nothing outside a request (cron). */
 async function currentRequest(): Promise<ServerRequest> {
   try {
@@ -105,10 +113,12 @@ export async function trackServer<Name extends ServerEventName>(
   event: Name,
   userKey: string | null,
   properties: EventProps<Name>,
+  options: { signedLink?: boolean } = {},
 ): Promise<void> {
   if (!KEY) return;
   try {
-    const payload = serverPayload(event, userKey, properties, await currentRequest(), {
+    const request = await currentRequest();
+    const payload = serverPayload(event, userKey, properties, options.signedLink ? withoutSession(request) : request, {
       now: new Date(),
       createId: () => crypto.randomUUID(),
       env: process.env,

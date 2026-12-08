@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { serverPayload, type ServerRequest } from './server';
+import { serverPayload, withoutSession, type ServerRequest } from './server';
 
 // vi.mock is hoisted above the imports. server.ts is server-only and reads next/headers; the
 // payload builder is pure, so these tests pass the request in.
@@ -113,6 +113,17 @@ describe('serverPayload', () => {
       options({ ANALYTICS_USER_INFO: 'on' }),
     );
     expect(payload.distinct_id).toBe(KEY);
+    expect(payload.properties).toMatchObject({ user_id: KEY, anon_id: null, session_id: null, user_info: null });
+  });
+
+  it('the unsubscribe link opened where its person is signed in: still no device ids, no user_info', () => {
+    const payload = serverPayload(
+      'setting_changed',
+      KEY,
+      {},
+      withoutSession(request({ device })),
+      options({ ANALYTICS_USER_INFO: 'on' }),
+    );
     expect(payload.properties).toMatchObject({ user_id: KEY, anon_id: null, session_id: null, user_info: null });
   });
 

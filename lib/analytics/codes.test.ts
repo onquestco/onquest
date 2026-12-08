@@ -36,6 +36,8 @@ import {
   QUEST_SOURCE_CODE,
   REFERRER_CODE,
   SHARE_CHANNEL_CODE,
+  SETTING_CODE,
+  SETTING_SOURCE_CODE,
   SHARE_SOURCE_CODE,
   SIGN_IN_SOURCE_CODE,
   TEMPLATE_CODE,
@@ -258,6 +260,18 @@ const CASES: [string, Record<string, number>, Record<string, string>][] = [
       profile: 'Profile',
     },
   ],
+  // AN-11
+  [
+    'setting',
+    SETTING_CODE,
+    {
+      emailOnLike: 'Someone likes my Quest (email)',
+      emailOnComment: 'Someone comments (email)',
+      emailOnFollow: 'Someone follows me (email)',
+      defaultVisibility: 'New Quests start as',
+      showPlaces: 'Show places on my profile',
+    },
+  ],
 ];
 
 /** The "N = Meaning / …" list in an events.csv property description, as code → meaning. */
@@ -351,6 +365,8 @@ const DESCRIBED: [string, string, Record<string, number>, Record<string, string>
     NOTIFICATION_CLICK_ACTION_CODE,
     { bell_opened: 'Bell opened', item_opened: 'Item or email link opened' },
   ],
+  // AN-11
+  ['setting_changed', 'source', SETTING_SOURCE_CODE, { settings: 'Settings', email_link: 'One-tap stop link in an email' }],
 ];
 
 describe('codes.ts', () => {

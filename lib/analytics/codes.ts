@@ -247,3 +247,17 @@ export const INSTAGRAM_EXPORT_SOURCE_CODE = { publish_success: 0, manage_menu: 1
 
 /** notification_click.action (events.csv) */
 export const NOTIFICATION_CLICK_ACTION_CODE = { bell_opened: 0, item_opened: 1 } as const;
+
+// AN-11 -----------------------------------------------------------------------------------------
+
+/** setting (setting_changed), by the ProfileSettings field it saves. */
+export const SETTING_CODE = {
+  emailOnLike: 0,
+  emailOnComment: 1,
+  emailOnFollow: 2,
+  defaultVisibility: 3,
+  showPlaces: 4,
+} as const;
+
+/** setting_changed.source (events.csv) */
+export const SETTING_SOURCE_CODE = { settings: 0, email_link: 1 } as const;
