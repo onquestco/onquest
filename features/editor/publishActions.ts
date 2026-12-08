@@ -3,7 +3,15 @@
 import { after } from 'next/server';
 import { z } from 'zod';
 import { getMyProfile } from '@/features/account/getCurrentUser';
+import { commentCount, createdAt, socialCounts } from '@/features/trip-page/contentFacts';
+import {
+  commentsToggledProperties,
+  contentDeletedProperties,
+  stateChanged,
+  visibilityChangedProperties,
+} from '@/features/trip-page/contentEvents';
 import { action } from '@/lib/action';
+import { trackServer } from '@/lib/analytics/server';
 import { absoluteUrl } from '@/lib/site';
 import { deletePhotoFiles, deleteQuestFiles, listPhotoIds, photoUploadedAt } from '@/lib/storage';
 import { countWords } from '@/lib/trip/countWords';
@@ -14,7 +22,7 @@ import { saveError } from './dbErrors';
 import { photosToSweep } from './photoSweep';
 import { publishedTemplateId, sendPublishEvent } from './publishEvents';
 import { firstPublishSlug } from './publishSlug';
-import { loadOwnTrip } from './questRows';
+import { loadOwnTrip, loadPublishedDocument } from './questRows';
 import { refreshQuestPages, refreshQuestSocial } from './refreshTrip';
 
 // Publishing and the ⋯ menu (spec A §4.2). Every change to the public row passes the saved_at it
@@ -159,6 +167,16 @@ export const setQuestVisibility = action(
     if (failure === 'conflict' || failure === 'not_found') return { saved: false as const, error: failure };
     if (error) throw new Error('Could not change visibility');
     refreshQuestPages({ ownerKey: user.id, tripKey: key, handles: [profile.handle], slugs: [own.trip.slug] });
+    // Counted after publishing only, and not when the current option is tapped again.
+    if (own.trip.status === 'published' && stateChanged(own.trip.visibility, visibility)) {
+      const properties = visibilityChangedProperties('quest', key, {
+        from: own.trip.visibility,
+        to: visibility,
+        publishedAt: own.trip.published_at,
+        now: new Date(),
+      });
+      after(() => trackServer('visibility_changed', user.id, properties));
+    }
     return { saved: true as const, savedAt: data as string };
   },
 );
@@ -166,12 +184,21 @@ export const setQuestVisibility = action(
 const CommentsChangeSchema = z.object({ key: z.uuid(), basedOn: z.string().min(1), on: z.boolean() });
 
 /** Comments off hides every comment and blocks new ones (M14). */
-export const setQuestComments = action(CommentsChangeSchema, async ({ key, basedOn, on }, { db }) => {
+export const setQuestComments = action(CommentsChangeSchema, async ({ key, basedOn, on }, { user, db }) => {
+  const own = await loadOwnTrip(db, key);
+  if (!own) return { saved: false as const, error: 'not_found' as const };
   const { data, error } = await db.rpc('set_trip_comments', { p_key: key, p_based_on: basedOn, p_on: on });
   const failure = saveError(error);
   if (failure === 'conflict' || failure === 'not_found') return { saved: false as const, error: failure };
   if (error) throw new Error('Could not change comments');
   refreshQuestSocial(key);
+  if (stateChanged(own.trip.comments_on, on)) {
+    after(async () => {
+      const count = await commentCount('quest', key);
+      const properties = commentsToggledProperties('quest', key, { on, commentCount: count });
+      await trackServer('comments_toggled', user.id, properties);
+    });
+  }
   return { saved: true as const, savedAt: data as string };
 });
 
@@ -180,12 +207,30 @@ export const setQuestComments = action(CommentsChangeSchema, async ({ key, based
  * and no rows are left pointing at deleted files.
  */
 export const deleteQuest = action(z.object({ key: z.uuid() }), async ({ key }, { user, db }) => {
-  if (!(await loadOwnTrip(db, key))) return { deleted: false as const, error: 'not_found' as const };
+  const own = await loadOwnTrip(db, key);
+  if (!own) return { deleted: false as const, error: 'not_found' as const };
+  // Read before the delete: its likes, comments, archive and published row go with it.
+  const wasPublished = own.trip.status === 'published';
+  const [counts, created, published] = await Promise.all([
+    socialCounts('quest', key),
+    createdAt(db, 'quest', key, own.trip.saved_at_text),
+    wasPublished ? loadPublishedDocument(db, key).catch(() => null) : null,
+  ]);
   await deleteQuestFiles(db, `${user.id}/${key}`);
   const { data, error } = await db.rpc('delete_trip', { p_key: key });
   if (saveError(error) === 'not_found') return { deleted: false as const, error: 'not_found' as const };
   if (error) throw new Error('Could not delete Quest');
   const removed = z.object({ handles: z.array(z.string()), slug: z.string() }).parse(data);
   refreshQuestPages({ ownerKey: user.id, tripKey: key, handles: removed.handles, slugs: [removed.slug] });
+  const properties = contentDeletedProperties('quest', key, {
+    wasPublished,
+    // What viewers saw for a published Quest, else the draft.
+    photoCount: (published ?? own.draft.document).photos.length,
+    likeCount: counts?.likes,
+    commentCount: counts?.comments,
+    createdAt: created,
+    now: new Date(),
+  });
+  after(() => trackServer('content_deleted', user.id, properties));
   return { deleted: true as const };
 });

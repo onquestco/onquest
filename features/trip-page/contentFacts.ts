@@ -74,8 +74,11 @@ export function followingCount(db: SupabaseClient, userKey: string) {
   });
 }
 
-/** When the record was first saved: its oldest archived row, else the live row (owner, RLS). */
-export function createdAt(db: SupabaseClient, kind: ContentKind, contentKey: string, liveSavedAt: string) {
+/**
+ * When the record was first saved: its oldest archived row, else `liveSavedAt` (a record never
+ * saved twice has no archive). Owner, RLS; read before a delete, which removes the archive too.
+ */
+export function createdAt(db: SupabaseClient, kind: ContentKind, contentKey: string, liveSavedAt?: string) {
   return quietly(async () => {
     const { data, error } = await db
       .from(TABLES[kind].archive)
@@ -86,6 +89,19 @@ export function createdAt(db: SupabaseClient, kind: ContentKind, contentKey: str
       .maybeSingle();
     if (error) return undefined;
     return (data as { saved_at: string } | null)?.saved_at ?? liveSavedAt;
+  });
+}
+
+/** Whether the owner has another published Quest or blog than this one (owner, RLS). */
+export function hasOtherPublished(db: SupabaseClient, kind: ContentKind, ownerKey: string, contentKey: string) {
+  return quietly(async () => {
+    const { count, error } = await db
+      .from(TABLES[kind].content)
+      .select('key', { count: 'exact', head: true })
+      .eq('owner_key', ownerKey)
+      .eq('status', 'published')
+      .neq('key', contentKey);
+    return error || count === null ? undefined : count > 0;
   });
 }
 

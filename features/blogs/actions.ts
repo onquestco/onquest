@@ -4,6 +4,8 @@ import { after } from 'next/server';
 import { z } from 'zod';
 import { getMyProfile } from '@/features/account/getCurrentUser';
 import { photosToSweep } from '@/features/editor/photoSweep';
+import { commentCount, createdAt, hasOtherPublished, socialCounts } from '@/features/trip-page/contentFacts';
+import { stateChanged } from '@/features/trip-page/contentEvents';
 import { action } from '@/lib/action';
 import { trackServer } from '@/lib/analytics/server';
 import { deletePhotoFiles, deleteQuestFiles, listPhotoIds, photoUploadedAt } from '@/lib/storage';
@@ -11,6 +13,7 @@ import { VisibilitySchema } from '@/lib/trip/schema';
 import { blogSaveError } from './blogErrors';
 import {
   commentsToggledProperties,
+  draftDeletedProperties,
   postedDeletedProperties,
   publishedProperties,
   updatedProperties,
@@ -61,11 +64,16 @@ export const publishBlog = action(PublishSchema, async (input, { user, db }) => 
   const visibility = input.visibility ?? blog.visibility;
   // blog_published on the first Post, blog_updated on every later one.
   const postedAt = new Date();
-  after(() =>
-    result.first_publish
-      ? trackServer('blog_published', user.id, publishedProperties(input.key, draft.document, visibility, postedAt))
-      : trackServer('blog_updated', user.id, updatedProperties(input.key)),
-  );
+  after(async () => {
+    if (!result.first_publish) {
+      await trackServer('blog_updated', user.id, updatedProperties(input.key, blog.published_at, postedAt));
+      return;
+    }
+    const otherPosted = await hasOtherPublished(db, 'blog', user.id, input.key);
+    const isFirstBlog = otherPosted === undefined ? undefined : !otherPosted;
+    const properties = publishedProperties(input.key, draft.document, visibility, postedAt, isFirstBlog);
+    await trackServer('blog_published', user.id, properties);
+  });
 
   // Removed photos keep their files until now; sweep them once the response is sent. Publishing
   // leaves the draft as it was, so its photos are exactly what both rows now use.
@@ -115,7 +123,16 @@ export const setBlogVisibility = action(
       return { saved: false as const, error: failure };
     }
     if (error) throw new Error('Could not change visibility');
-    after(() => trackServer('visibility_changed', user.id, visibilityChangedProperties(key, visibility)));
+    // Re-tapping the current option saves nothing new to count.
+    if (stateChanged(own.blog.visibility, visibility)) {
+      const facts = {
+        from: own.blog.visibility,
+        to: visibility,
+        publishedAt: own.blog.published_at,
+        now: new Date(),
+      };
+      after(() => trackServer('visibility_changed', user.id, visibilityChangedProperties(key, facts)));
+    }
     refreshBlogPages({
       ownerKey: user.id,
       blogKey: key,
@@ -130,12 +147,19 @@ const CommentsChangeSchema = z.object({ key: z.uuid(), basedOn: z.string().min(1
 
 /** Comments off hides every comment and blocks new ones. */
 export const setBlogComments = action(CommentsChangeSchema, async ({ key, basedOn, on }, { user, db }) => {
+  const own = await loadOwnBlog(db, key);
+  if (!own) return { saved: false as const, error: 'not_found' as const };
   const { data, error } = await db.rpc('set_blog_comments', { p_key: key, p_based_on: basedOn, p_on: on });
   const failure = blogSaveError(error);
   if (failure === 'conflict' || failure === 'not_found') return { saved: false as const, error: failure };
   if (error) throw new Error('Could not change comments');
   refreshBlogSocial(key);
-  after(() => trackServer('comments_toggled', user.id, commentsToggledProperties(key, on)));
+  if (stateChanged(own.blog.comments_on, on)) {
+    after(async () => {
+      const properties = commentsToggledProperties(key, on, await commentCount('blog', key));
+      await trackServer('comments_toggled', user.id, properties);
+    });
+  }
   return { saved: true as const, savedAt: data as string };
 });
 
@@ -144,7 +168,13 @@ export const setBlogComments = action(CommentsChangeSchema, async ({ key, basedO
  * rows are left pointing at deleted files (the deleteQuest order).
  */
 export const deleteBlog = action(z.object({ key: z.uuid() }), async ({ key }, { user, db }) => {
-  if (!(await loadOwnBlog(db, key))) return { deleted: false as const, error: 'not_found' as const };
+  const own = await loadOwnBlog(db, key);
+  if (!own) return { deleted: false as const, error: 'not_found' as const };
+  // Read before the delete: its likes, comments and archive go with it.
+  const [counts, created] = await Promise.all([
+    socialCounts('blog', key),
+    createdAt(db, 'blog', key, own.blog.saved_at_text),
+  ]);
   await deleteQuestFiles(db, `${user.id}/${key}`);
   const { data, error } = await db.rpc('delete_blog', { p_key: key });
   if (blogSaveError(error) === 'not_found') return { deleted: false as const, error: 'not_found' as const };
@@ -156,6 +186,17 @@ export const deleteBlog = action(z.object({ key: z.uuid() }), async ({ key }, { 
     handles: removed.handles,
     slugs: removed.slug ? [removed.slug] : [],
   });
-  after(() => trackServer('content_deleted', user.id, postedDeletedProperties(key)));
+  const deletedAt = new Date();
+  const properties =
+    own.blog.status === 'published'
+      ? postedDeletedProperties(key, {
+          photoCount: own.blog.photos.length,
+          likeCount: counts?.likes,
+          commentCount: counts?.comments,
+          createdAt: created,
+          now: deletedAt,
+        })
+      : draftDeletedProperties(key, own.draft.document, { createdAt: created, now: deletedAt });
+  after(() => trackServer('content_deleted', user.id, properties));
   return { deleted: true as const };
 });

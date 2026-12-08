@@ -1,21 +1,27 @@
 import type { BlogCreateSource } from '@/features/shell/CreateChooser';
 import {
+  commentPostedProperties as contentCommentPostedProperties,
+  commentsToggledProperties as contentCommentsToggledProperties,
+  contentDeletedProperties,
+  contentLikedProperties,
+  visibilityChangedProperties as contentVisibilityChangedProperties,
+} from '@/features/trip-page/contentEvents';
+import {
   BLOG_CLICK_LOC_CODE,
   BLOG_EDITOR_ACTION_CODE,
   BLOG_LIKE_SOURCE_CODE,
-  CONTENT_TYPE_CODE,
   VISIBILITY_CODE,
 } from '@/lib/analytics/codes';
+import { daysSince } from '@/lib/analytics/elapsed';
+import type { EventProps } from '@/lib/analytics/taxonomy';
 import type { BlogDocument } from '@/lib/blog/schema';
 import type { Visibility } from '@/lib/trip/schema';
 
 // Properties of the blog events (analytics v2, docs/analytics/v2/events.csv). Never the title,
-// body, place or a URL: only sizes, counts, codes and keys. Properties a later task fills (spec
-// §4.1 temporary overrides) are left out here, never guessed.
+// body, place or a URL: only sizes, counts, codes and keys. A fact that couldn't be read arrives
+// as undefined and is left out, never guessed: the event is still sent (spec §4.2).
 
 type CharsBucket = '0' | '1-500' | '501-2000' | '2001-5000' | '5001-10000';
-
-const BLOG = CONTENT_TYPE_CODE.blog;
 
 /** How long the body is, in code points (as the limits count them), as a band. */
 export function charsBucket(body: string): CharsBucket {
@@ -44,9 +50,16 @@ export function draftSavedProperties(blogKey: string, document: BlogDocument) {
 
 /**
  * blog_published, on the first Post. minutes_since_start is left out when the draft has no start
- * (drafts saved before startedAt existed): the event is still sent (spec §8).
+ * (drafts saved before startedAt existed): the event is still sent (spec §8). isFirstBlog is
+ * undefined when the writer's other blogs couldn't be read.
  */
-export function publishedProperties(blogKey: string, document: BlogDocument, visibility: Visibility, now: Date) {
+export function publishedProperties(
+  blogKey: string,
+  document: BlogDocument,
+  visibility: Visibility,
+  now: Date,
+  isFirstBlog: boolean | undefined,
+): EventProps<'blog_published'> {
   const started = document.startedAt ? new Date(document.startedAt).getTime() : Number.NaN;
   const minutes = Number.isNaN(started)
     ? undefined
@@ -59,37 +72,59 @@ export function publishedProperties(blogKey: string, document: BlogDocument, vis
     has_quest_flg: document.linkedQuestKey !== undefined,
     has_place_flg: document.place !== undefined,
     minutes_since_start: minutes,
-  };
+    is_first_blog_flg: isFirstBlog,
+  } as EventProps<'blog_published'>;
 }
 
-/** blog_updated: a later Post of a blog that is already up. */
-export function updatedProperties(blogKey: string) {
-  return { blog_id: blogKey };
+/** blog_updated: a later Post of a blog that is already up, with days since its first Post. */
+export function updatedProperties(blogKey: string, firstPostedAt: string | null, now: Date) {
+  return { blog_id: blogKey, days_since_post: daysSince(firstPostedAt, now) } as EventProps<'blog_updated'>;
 }
 
-/** content_deleted for "Delete draft" on a blog that was never posted (blogs-editor spec §10). */
-export function draftDeletedProperties(blogKey: string, document: BlogDocument) {
-  return {
-    content_type: BLOG,
-    content_id: blogKey,
-    was_published_flg: false,
-    photo_count: document.photos.length,
-  };
+/**
+ * content_deleted for "Delete draft" on a blog that was never posted (blogs-editor spec §10). A
+ * blog that was never posted can't have likes or comments.
+ */
+export function draftDeletedProperties(
+  blogKey: string,
+  document: BlogDocument,
+  facts: { createdAt: string | undefined; now: Date },
+) {
+  return contentDeletedProperties('blog', blogKey, {
+    wasPublished: false,
+    photoCount: document.photos.length,
+    likeCount: 0,
+    commentCount: 0,
+    createdAt: facts.createdAt,
+    now: facts.now,
+  });
 }
 
-/** content_deleted for a posted blog (its counts are AN-09's). */
-export function postedDeletedProperties(blogKey: string) {
-  return { content_type: BLOG, content_id: blogKey, was_published_flg: true };
+/** content_deleted for a posted blog, with what it had when it was deleted. */
+export function postedDeletedProperties(
+  blogKey: string,
+  facts: {
+    photoCount: number;
+    likeCount: number | undefined;
+    commentCount: number | undefined;
+    createdAt: string | undefined;
+    now: Date;
+  },
+) {
+  return contentDeletedProperties('blog', blogKey, { wasPublished: true, ...facts });
 }
 
-/** visibility_changed from the ⋯ menu. */
-export function visibilityChangedProperties(blogKey: string, visibility: Visibility) {
-  return { content_type: BLOG, content_id: blogKey, to_visibility: VISIBILITY_CODE[visibility] };
+/** visibility_changed from the ⋯ menu (only when it really changed). */
+export function visibilityChangedProperties(
+  blogKey: string,
+  facts: { from: Visibility; to: Visibility; publishedAt: string | null; now: Date },
+) {
+  return contentVisibilityChangedProperties('blog', blogKey, facts);
 }
 
 /** comments_toggled from the ⋯ menu. */
-export function commentsToggledProperties(blogKey: string, on: boolean) {
-  return { content_type: BLOG, content_id: blogKey, comments_on_flg: on };
+export function commentsToggledProperties(blogKey: string, on: boolean, commentCount: number | undefined) {
+  return contentCommentsToggledProperties('blog', blogKey, { on, commentCount });
 }
 
 /** content_liked: a like or unlike, with the count set_blog_like returned. */
@@ -98,17 +133,22 @@ export function likedProperties(
   liked: boolean,
   source: keyof typeof BLOG_LIKE_SOURCE_CODE,
   likeCountAfter: number,
+  ownerKey: string | undefined,
 ) {
-  return {
-    content_type: BLOG,
-    content_id: blogKey,
-    unlike_flg: !liked,
+  return contentLikedProperties('blog', blogKey, {
+    ownerKey,
+    liked,
     source: BLOG_LIKE_SOURCE_CODE[source],
-    like_count_after: likeCountAfter,
-  };
+    likeCountAfter,
+  });
 }
 
 /** comment_posted: the length in code points, never the text. */
-export function commentPostedProperties(blogKey: string, body: string) {
-  return { content_type: BLOG, content_id: blogKey, comment_length: [...body].length };
+export function commentPostedProperties(
+  blogKey: string,
+  body: string,
+  ownerKey: string | undefined,
+  commenterKey: string,
+) {
+  return contentCommentPostedProperties('blog', blogKey, { ownerKey, commenterKey, body });
 }
