@@ -4,10 +4,17 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/design-system/components/Button';
 import { TopBar } from '@/design-system/components/TopBar';
 import { withLocalPreviews } from '@/features/editor/localPreview';
+import { track } from '@/lib/analytics/client';
 import type { TripData } from '@/lib/trip/types';
 import { getTemplate } from '@/templates/registry';
 import { CAROUSEL_SIZE, STORY_SIZE } from '@/templates/shared/ExportFrames';
 import { getExportUrls } from './actions';
+import {
+  exportDownloadAllProperties,
+  exportOpenedProperties,
+  exportSourceFrom,
+  type ExportSource,
+} from './exportEvents';
 import { saveFrames, type FrameToSave } from './exportImages';
 
 type Props = { tripKey: string; trip: TripData; templateId: string };
@@ -67,6 +74,16 @@ export function ExportScreen({ tripKey, trip, templateId }: Props) {
   const [photos, setPhotos] = useState<Record<string, string> | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const screen = useRef<HTMLElement>(null);
+  // Read once on open: ?from= on the link says which button opened the screen.
+  const source = useRef<ExportSource | undefined>(undefined);
+  const opened = useRef(false);
+
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    source.current = exportSourceFrom(window.location.search);
+    track('instagram_export', exportOpenedProperties(tripKey, source.current));
+  }, [tripKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,6 +117,7 @@ export function ExportScreen({ tripKey, trip, templateId }: Props) {
           ]
         : [];
     });
+    track('instagram_export', exportDownloadAllProperties(tripKey, source.current, frames.length));
     try {
       const outcome = await saveFrames(frames);
       setStatus(outcome === 'cancelled' ? 'ready' : 'saved');

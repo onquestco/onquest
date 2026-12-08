@@ -7,7 +7,9 @@ import { QuestCardView, questCardMeta } from '@/design-system/components/QuestCa
 import { askToSignIn } from '@/features/account/signInPrompt';
 import { timeAgo } from '@/features/notifications/notificationText';
 import { setLike } from '@/features/trip-page/actions';
+import { nativeOrCopy, shareClickProperties, type ShareTarget } from '@/features/shell/shareEvents';
 import { toggledLike } from '@/features/trip-page/likeCopy';
+import { track } from '@/lib/analytics/client';
 import { withSrc } from '@/lib/analytics/src';
 import type { FeedItem } from '@/lib/social/schema';
 import type { QuestCard } from '@/lib/trip/cards';
@@ -15,9 +17,16 @@ import type { QuestCard } from '@/lib/trip/cards';
 const pill =
   'inline-flex min-h-11 items-center gap-1.5 rounded-pill px-2.5 text-label font-semibold text-ink-muted focus-visible:outline-2 focus-visible:outline-brand-strong';
 
-/** The phone's share sheet where there is one, else copy the link. */
-export async function shareQuest(title: string, path: string) {
+/**
+ * The phone's share sheet where there is one, else copy the link. The feed only shows people you
+ * follow and suggestions that aren't yours, so a feed card is never your own (is_owner_flg false).
+ */
+export async function shareQuest(title: string, path: string, target: Omit<ShareTarget, 'isOwner'>) {
   const url = `${window.location.origin}${path}`;
+  track(
+    'share_click',
+    shareClickProperties({ ...target, isOwner: false }, nativeOrCopy(Boolean(navigator.share)), 'feed_card'),
+  );
   try {
     if (navigator.share) await navigator.share({ title, url });
     else await navigator.clipboard.writeText(url);
@@ -93,7 +102,7 @@ export function FeedCard({
             type="button"
             className={`${pill} ml-auto`}
             aria-label={`Share ${quest.title}`}
-            onClick={() => void shareQuest(quest.title, path)}
+            onClick={() => void shareQuest(quest.title, path, { contentType: 'quest', contentId: quest.key })}
           >
             <ShareIcon />
           </button>

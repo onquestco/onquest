@@ -7,6 +7,8 @@ import { ConfirmDialog } from '@/design-system/components/ConfirmDialog';
 import { Segmented } from '@/design-system/components/Segmented';
 import { Sheet } from '@/design-system/components/Sheet';
 import { Switch } from '@/design-system/components/Switch';
+import { nativeOrCopy, shareClickProperties } from '@/features/shell/shareEvents';
+import { track } from '@/lib/analytics/client';
 import type { Visibility } from '@/lib/trip/schema';
 import { deleteBlog, setBlogComments, setBlogVisibility } from './actions';
 
@@ -73,6 +75,14 @@ export function ManageBlogSheet({ blog, onClose, onChange, onConflict, onDeleted
 
   async function share() {
     const url = `${window.location.origin}${blog.path}`;
+    track(
+      'share_click',
+      shareClickProperties(
+        { contentType: 'blog', contentId: blog.key, isOwner: true },
+        nativeOrCopy(Boolean(navigator.share)),
+        'manage_menu',
+      ),
+    );
     try {
       if (navigator.share) await navigator.share({ title: blog.title, url });
       else {

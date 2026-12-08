@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buttonClassName, Button } from '@/design-system/components/Button';
 import { ConfirmDialog } from '@/design-system/components/ConfirmDialog';
 import { Segmented } from '@/design-system/components/Segmented';
@@ -10,7 +10,10 @@ import { Sheet } from '@/design-system/components/Sheet';
 import { Switch } from '@/design-system/components/Switch';
 import { draftResumedProperties } from '@/features/editor/createFlowLaterProperties';
 import { deleteQuest, setQuestComments, setQuestVisibility } from '@/features/editor/publishActions';
-import { track } from '@/lib/analytics/client';
+import { exportHref } from '@/features/export/exportEvents';
+import { manageMenuOpenProperties, questMenuFromScreen } from '@/features/shell/manageMenuEvents';
+import { nativeOrCopy, shareClickProperties } from '@/features/shell/shareEvents';
+import { currentFromScreen, track } from '@/lib/analytics/client';
 import type { QuestCard } from '@/lib/trip/cards';
 import type { Visibility } from '@/lib/trip/schema';
 
@@ -40,6 +43,24 @@ export function ManageQuestSheet({ quest, onClose, onChange, onDeleted }: Props)
   const [message, setMessage] = useState<string>();
   const [confirming, setConfirming] = useState(false);
   const [copied, setCopied] = useState(false);
+  const counted = useRef(false);
+
+  // Every ⋯ on a Quest (Home, Quests tab, profile, and the Quest page through ?manage=) opens this
+  // sheet, so it counts manage_menu_open itself, once per open.
+  useEffect(() => {
+    if (counted.current) return;
+    counted.current = true;
+    track(
+      'manage_menu_open',
+      manageMenuOpenProperties({
+        contentType: 'quest',
+        key: quest.key,
+        fromScreen: questMenuFromScreen(window.location.search, quest.key, currentFromScreen()),
+        visibility: quest.visibility,
+        isDraft: quest.status === 'draft',
+      }),
+    );
+  }, [quest.key, quest.visibility, quest.status]);
 
   async function save<Result extends { saved: boolean; savedAt?: string; error?: string }>(
     run: () => Promise<{ ok: true; data: Result } | { ok: false; error: string }>,
@@ -60,6 +81,14 @@ export function ManageQuestSheet({ quest, onClose, onChange, onDeleted }: Props)
 
   async function share() {
     const url = `${window.location.origin}${quest.path ?? ''}`;
+    track(
+      'share_click',
+      shareClickProperties(
+        { contentType: 'quest', contentId: quest.key, isOwner: true },
+        nativeOrCopy(Boolean(navigator.share)),
+        'manage_menu',
+      ),
+    );
     try {
       if (navigator.share) await navigator.share({ title: quest.title, url });
       else {
@@ -152,7 +181,7 @@ export function ManageQuestSheet({ quest, onClose, onChange, onDeleted }: Props)
             {copied ? 'Link copied' : 'Share link'}
           </Button>
           <Link
-            href={`/quests/${quest.key}/export`}
+            href={exportHref(quest.key, 'manage')}
             className={buttonClassName({ variant: 'secondary', block: true })}
           >
             Download for Instagram

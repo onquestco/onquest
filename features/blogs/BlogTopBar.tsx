@@ -4,8 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { MoreIcon } from '@/design-system/components/icons';
 import { TopBar } from '@/design-system/components/TopBar';
+import { manageMenuOpenProperties } from '@/features/shell/manageMenuEvents';
 import { ShareLinkButton } from '@/features/shell/ShareLinkButton';
 import { useQuestSocial } from '@/features/trip-page/useQuestSocial';
+import { currentFromScreen, track } from '@/lib/analytics/client';
 import { useBlogPage } from './LiveBlogSocialProvider';
 import { ManageBlogSheet, type ManagedBlog } from './ManageBlogSheet';
 
@@ -28,6 +30,20 @@ export function BlogTopBar({ title, path }: Props) {
       ? { key: blogKey, title, path, visibility: viewer.visibility, commentsOn, savedAt: viewer.savedAt, ...changes }
       : null;
 
+  function openMenu(blog: ManagedBlog) {
+    track(
+      'manage_menu_open',
+      manageMenuOpenProperties({
+        contentType: 'blog',
+        key: blog.key,
+        fromScreen: currentFromScreen(),
+        visibility: blog.visibility,
+        isDraft: false,
+      }),
+    );
+    setManaging(true);
+  }
+
   return (
     <>
       <TopBar
@@ -36,11 +52,15 @@ export function BlogTopBar({ title, path }: Props) {
         fallback="/home"
         right={
           <div className="flex items-center">
-            <ShareLinkButton title={title} path={path} />
+            <ShareLinkButton
+              title={title}
+              path={path}
+              target={{ contentType: 'blog', contentId: blogKey, isOwner: viewer?.isOwner ?? false }}
+            />
             {managed && (
               <button
                 type="button"
-                onClick={() => setManaging(true)}
+                onClick={() => openMenu(managed)}
                 aria-label="Manage this blog"
                 className="flex size-11 items-center justify-center text-ink focus-visible:outline-2 focus-visible:outline-brand-strong"
               >

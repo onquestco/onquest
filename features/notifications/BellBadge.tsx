@@ -12,7 +12,8 @@ import { badgeText, bellLabel } from './badge';
 const POLL_MS = 30_000;
 const AnswerSchema = z.object({ unread: z.number() });
 
-export function BellBadge() {
+/** `onOpen` gets the unread count the badge showed when the bell was tapped (notification_click). */
+export function BellBadge({ onOpen }: { onOpen?: (unread: number) => void }) {
   const [unread, setUnread] = useState(0);
   const pathname = usePathname();
 
@@ -48,6 +49,7 @@ export function BellBadge() {
     <Link
       href="/notifications"
       aria-label={bellLabel(unread)}
+      onClick={() => onOpen?.(unread)}
       className="relative flex size-11 items-center justify-center text-ink"
     >
       <BellIcon />

@@ -6,6 +6,8 @@ import { Button } from '@/design-system/components/Button';
 import { Logo } from '@/design-system/components/Logo';
 import { askToSignIn } from '@/features/account/signInPrompt';
 import { BellBadge } from '@/features/notifications/BellBadge';
+import { bellOpenedProperties } from '@/features/notifications/notificationClickEvents';
+import { track } from '@/lib/analytics/client';
 
 // The prototype's top bar on the tabs: the logo on Home, the tab's name elsewhere, and the bell.
 const TITLES: Record<string, string> = { '/explore': 'Explore', '/quests': 'Your Quests' };
@@ -25,7 +27,7 @@ export function AppHeader({ signedIn }: { signedIn: boolean }) {
           </Link>
         )}
         {signedIn ? (
-          <BellBadge />
+          <BellBadge onOpen={(unread) => track('notification_click', bellOpenedProperties(unread))} />
         ) : (
           <Button
             variant="secondary"
