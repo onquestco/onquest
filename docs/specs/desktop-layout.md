@@ -161,7 +161,7 @@ Priority: the shell first (every tab screen and the test harness), then the Ques
 | DL-03 | frontend | Home and Explore desktop layout | `features/home/{HomeView,HomeFeed,YourQuestsRow}.tsx`; `features/explore/{ExploreView,QuestGrid,PeopleList,GuideCards,BlogStoryRows}.tsx`; layout spec cases | AC1, AC4, AC5, AC10 | DL-01; Q2, Q4 answered | At 1024/1280/1440 Home shows feed (2 cards per row) in the left two-thirds and the banner on the right staying in view while scrolling, signed in and signed out; Explore shows 4 Quests per row, 3 people/guides/blogs per row, search field ≤ 576 px; Guides' own `QuestGrid` use still renders correctly; at 360/390/768 0 px diff |
 | DL-04 | frontend | Profile and Your Quests desktop layout | `features/profile/{ProfileView,ProfileHeader,ProfileCover,ProfileViewerContext,ProfileSections,ProfileQuestGrid}.tsx`; `features/quests/{YourQuestsView,YourQuestsView.test}.tsx`; layout spec cases | AC1, AC2, AC6, AC7, AC10 | DL-01; Q3 answered | At 1024/1280/1440 Profile (own and others', signed in and out) shows the desktop nav, cover band full width, header column on the left staying in view, Quests/Blogs 3 per row on the right; Your Quests shows 4 tiles per row; own profile shows no bottom bar at ≥1024; at 360/390/768 0 px diff |
 
-Issue texts are GitHub issues labelled `spec:desktop-layout` + `frontend` (DL-01 to DL-04).
+GitHub issues (labels `spec:desktop-layout`, `frontend`): DL-01 #81, DL-02 #82, DL-03 #83, DL-04 #84.
 
 ## 13. Decisions
 
