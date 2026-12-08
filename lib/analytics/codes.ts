@@ -278,3 +278,69 @@ export const SEARCH_RESULT_TYPE_CODE = { quest: 0, person: 1, story: 2 } as cons
 
 /** guide_viewed.source (events.csv): the ?src=<code> on in-app guide links (withSrc in src.ts). */
 export const GUIDE_SOURCE_CODE = { explore: 0, search: 1, shared_link: 2 } as const;
+
+// AN-13 -----------------------------------------------------------------------------------------
+
+/** profile_viewed.source (events.csv): the ?src=<code> on in-app profile links, else a shared link. */
+export const PROFILE_SOURCE_CODE = {
+  profile_tab: 0,
+  quest_or_blog: 1,
+  feed: 2,
+  explore: 3,
+  search: 4,
+  followers_list: 5,
+  shared_link: 6,
+} as const;
+
+/** profile_tab_click.screen (events.csv) */
+export const PROFILE_TAB_SCREEN_CODE = { profile: 0, quests_tab: 1 } as const;
+
+/** profile_tab_click.tab (events.csv) */
+export const PROFILE_TAB_CODE = { quests: 0, blogs: 1 } as const;
+
+/** profile_tab_click.filter (events.csv), by QuestFilter: the Quests tab's Show filter. */
+export const QUEST_FILTER_CODE = { all: 0, published: 1, drafts: 2 } as const;
+
+/** follow_list_viewed.list (events.csv) */
+export const FOLLOW_LIST_CODE = { followers: 0, following: 1 } as const;
+
+/** settings_viewed.source (events.csv): the gear on your profile links with ?from=profile. */
+export const SETTINGS_SOURCE_CODE = { profile_gear: 0, other: 1 } as const;
+
+/** error_type (error_shown) */
+export const ERROR_TYPE_CODE = {
+  sign_in: 0,
+  photo_upload: 1,
+  arranging: 2,
+  publish_or_save: 3,
+  offline: 4,
+  conflict: 5,
+  page_load: 6,
+} as const;
+
+/** error_shown.action_taken (events.csv) */
+export const ERROR_ACTION_CODE = { none: 0, retry: 1, remove_photo: 2, load_latest: 3, dismissed: 4 } as const;
+
+/** blog format (blog_format_click), by the toolbar's command. */
+export const BLOG_FORMAT_CODE = {
+  bold: 0,
+  italic: 1,
+  strike: 2,
+  code: 3,
+  h1: 4,
+  h2: 5,
+  h3: 6,
+  bullet: 7,
+  numbered: 8,
+  quote: 9,
+  link: 10,
+  spoiler: 11,
+  undo: 12,
+  redo: 13,
+} as const;
+
+/** blog_format_click.via (events.csv) */
+export const FORMAT_VIA_CODE = { toolbar: 0, shortcut: 1 } as const;
+
+/** blog click_loc with AN-13's 2: "Write a blog" in an empty Blogs list (?source=blogs_empty). */
+export const BLOG_START_CLICK_LOC_CODE = { ...BLOG_CLICK_LOC_CODE, blogs_empty: 2 } as const;

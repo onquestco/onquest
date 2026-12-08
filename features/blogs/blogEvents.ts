@@ -7,9 +7,12 @@ import {
   visibilityChangedProperties as contentVisibilityChangedProperties,
 } from '@/features/trip-page/contentEvents';
 import {
-  BLOG_CLICK_LOC_CODE,
   BLOG_EDITOR_ACTION_CODE,
+  BLOG_FORMAT_CODE,
   BLOG_LIKE_SOURCE_CODE,
+  BLOG_START_CLICK_LOC_CODE,
+  FORMAT_VIA_CODE,
+  UNAVAILABLE_REASON_CODE,
   VISIBILITY_CODE,
 } from '@/lib/analytics/codes';
 import { daysSince } from '@/lib/analytics/elapsed';
@@ -34,13 +37,63 @@ export function charsBucket(body: string): CharsBucket {
 }
 
 /** blog_create_started: the composer opened on a new blog. */
-export function createStartedProperties(blogKey: string, source: BlogCreateSource) {
-  return { blog_id: blogKey, click_loc: BLOG_CLICK_LOC_CODE[source] };
+/** Where "Write a blog" was: CreateChooser's sources, or an empty Blogs list (?source=blogs_empty). */
+export type BlogStartSource = BlogCreateSource | 'blogs_empty';
+
+/** /blogs/new's ?source=, from the URL: anything unknown is the Create menu. */
+export function blogStartSource(raw: string | undefined): BlogStartSource {
+  return raw === 'write_your_own' || raw === 'blogs_empty' ? raw : 'create';
 }
 
-/** blog_editor_action: Link a Quest, Remove linked Quest, Preview (AN-13 sends the others). */
-export function editorActionProperties(blogKey: string, action: 'link_quest' | 'remove_quest' | 'preview') {
-  return { blog_id: blogKey, action: BLOG_EDITOR_ACTION_CODE[action] };
+export function createStartedProperties(blogKey: string, source: BlogStartSource) {
+  return { blog_id: blogKey, click_loc: BLOG_START_CLICK_LOC_CODE[source] };
+}
+
+export type EditorAction = keyof typeof BLOG_EDITOR_ACTION_CODE;
+
+/** The photos in the composer's blog: saved ones and ones still uploading. */
+export function editorPhotoCount(state: { document: { photos: unknown[] }; pending: unknown[] }): number {
+  return state.document.photos.length + state.pending.length;
+}
+
+/**
+ * blog_editor_action, with the photos in the blog after it. `blocked` is a refused action (more
+ * photos than the blog holds).
+ */
+export function editorActionProperties(
+  blogKey: string,
+  action: EditorAction,
+  photoCount: number,
+  blocked = false,
+): EventProps<'blog_editor_action'> {
+  return {
+    blog_id: blogKey,
+    action: BLOG_EDITOR_ACTION_CODE[action],
+    photo_count: photoCount,
+    blocked_flg: blocked,
+  };
+}
+
+export type FormatCommandName = keyof typeof BLOG_FORMAT_CODE;
+
+/** blog_format_click: a toolbar button or its keyboard shortcut. */
+export function formatClickProperties(
+  blogKey: string,
+  format: FormatCommandName,
+  via: keyof typeof FORMAT_VIA_CODE,
+): EventProps<'blog_format_click'> {
+  return { blog_id: blogKey, format: BLOG_FORMAT_CODE[format], via: FORMAT_VIA_CODE[via] };
+}
+
+/**
+ * blog_unavailable. No blog_id: the cached page knows only the link, never the blog behind it
+ * (as quest_unavailable).
+ */
+export function blogUnavailableProperties(
+  reason: keyof typeof UNAVAILABLE_REASON_CODE,
+  signedIn: boolean,
+): EventProps<'blog_unavailable'> {
+  return { reason: UNAVAILABLE_REASON_CODE[reason], signed_in_flg: signedIn };
 }
 
 /** blog_draft_saved */
