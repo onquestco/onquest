@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | PRD | None. QuestLog OQ-5 "Make it responsive for the desktop / website view", Alok's note: "can be better -- responsive wise". A first pass shipped in #16 (wider column at `md`, 2–3 column grids, Quest page sized to the window height). The acceptance criteria below stand in for a PRD and need the founder's answers in §14 before the CTO approves. |
-| Status | Draft |
+| Status | Approved (CTO, 8 Dec 2026) |
 | Build mode | Single builder (`frontend`), four PRs in order |
 | Tracker IDs | OQ-5, tasks DL-01 to DL-04 |
 
