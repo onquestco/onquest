@@ -243,4 +243,8 @@ end $$;
 -- 7. Grants. Replaced functions keep theirs: set_like, list_my_notifications and
 --    count_unread_notifications (migrations 10/11) and set_blog_like (migration 17), all
 --    authenticated. like_is_live is a helper (no grants). The like-email claim is server only.
+-- New functions get EXECUTE for PUBLIC (and Supabase's anon/authenticated) by default: revoke
+-- that first, as migration 11 does for every function, then grant the claim to the server only.
+revoke execute on function public.like_is_live(uuid, uuid, uuid), public.claim_due_like_emails(int, int)
+  from public, anon, authenticated, service_role;
 grant execute on function public.claim_due_like_emails(int, int) to service_role;
