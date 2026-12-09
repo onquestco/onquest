@@ -7,7 +7,9 @@ import { Sheet, SheetCloseButton } from './Sheet';
 // button's own onClick is called directly.
 
 const render = () =>
-  renderToStaticMarkup(createElement(Sheet, { open: true, onClose: () => undefined, title: 'Sign in' }, 'Body'));
+  renderToStaticMarkup(
+    createElement(Sheet, { open: true, onClose: () => undefined, title: 'Sign in', children: 'Body' }),
+  );
 
 describe('Sheet', () => {
   it('hides the drag handle and shows a Close button only from lg', () => {
