@@ -170,7 +170,7 @@ BL-01 includes a read-only check on production: `select count(*) from public.tri
 
 - `set_blog_like` and `post_blog_comment` write the notification in the same transaction as the like or comment, so B13 ("within 1 minute") holds as soon as the bell polls.
 - The rules are those of Quests: a like notifies only on that person's first like ever on that blog and names the liker by @handle (decision 0005, migration 18; it used to name nobody). A comment notifies the writer unless they wrote it.
-- `list_my_notifications` groups likes per blog per day, the same as per Quest, with the newest liker as `actor`.
+- `list_my_notifications` groups likes per blog per day, the same as per Quest, with the newest liker as `actor`, counting only likes a minute old and still liked (decision 0005).
 - Bell text (decision 0005: @handle only): "@{handle} liked {title}", "@{handle} and {n-1} others liked {title}" ("1 other" for two), "@{handle} commented on {title}: "…"". Fallbacks are "your blog", "@{handle} commented on your blog", and "Someone liked {title}" / "{n} people liked {title}" / "Someone commented …" when the person is gone or unknown.
 - Link: the blog path, plus `#comments` for comments.
 

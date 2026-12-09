@@ -20,8 +20,8 @@ Creators asked who liked their Quest (OQ-23). @handle is short, unique and links
 
 ## Consequences
 
-- Likes made before this change were made when the product said the creator would not see who liked. With `coalesce(actor_key, saved_by)` those likers are now named to the creator. This is the CTO's call; to name only new likes, drop the `saved_by` fallback from migration 18 before it is applied.
-- A like notification stays after an unlike (only the first like ever notifies, as before), so the creator can see "@x liked" for someone who has since unliked.
+- Likes made before this change were made when the product said the creator would not see who liked. With `coalesce(actor_key, saved_by)` those likers are now named to the creator (confirmed by the CTO, 8 Dec 2026).
+- A like reaches the creator (bell, unread count, email) only once it is a minute old and still liked (CTO, 8 Dec 2026), and leaves the bell when unliked, so a quick like-then-unlike never notifies or names anyone. Like emails are claimed once by `claim_due_like_emails` and sent by `/api/cron/like-emails` (Supabase pg_cron every minute, `docs/runbooks/email.md` §6; Vercel daily as a backstop) and after each like.
 - Account deletion already deletes every notification the person caused (`actor_key` or `saved_by`), so a deleted account is never named.
 - Rollback: the previous release parses the new `actor` field on likes and ignores it ("Someone liked …"); comments and follows show the display name again. No data to undo.
 - The PRDs and `docs/03-security-visibility-seo.md` keep their old lines until the founder updates them; this record overrides them.

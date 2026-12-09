@@ -82,7 +82,7 @@ getTrip null ──get_trip_status──> 'private' → "This Quest is private."
 - `likes` live table: one row per `(trip_key, user_key)` (unique on the live table only; `likes_archive` has primary key `(key, saved_at)` and no other constraints, so like → unlike → like → unlike never collides). Like = insert; unlike = move the row to `likes_archive` (reason `delete`) with no successor. A later re-like is a new record with a new key.
 - `set_like(p_trip_key, p_liked)` is **idempotent "set state"**: it takes the state the person wants, not an edit of an earlier row, so there is no `saved_at` to conflict on (exception to 0001 rule 4, CTO decision C-B1). Repeated taps never add likes (spam edge case).
 - Visible only for Quests the person can see (published public or unlisted, or their own). Returns `{ liked, like_count }`.
-- Notification: only the **first ever** like from that person on that Quest (no live or archived like before), and never for the owner's own like. The notification stores the liker as its actor, so the creator sees "@handle liked {title}" (decision 0005, migration 18; this used to store no actor). Likes made before migration 18 are named from `saved_by`.
+- Notification: only the **first ever** like from that person on that Quest (no live or archived like before), and never for the owner's own like. The notification stores the liker as its actor, so the creator sees "@handle liked {title}" (decision 0005, migration 18; this used to store no actor). Likes made before migration 18 are named from `saved_by`. A like shows in the bell and is emailed only once it is a minute old and still liked (decision 0005).
 - Display: count hidden below 3 ("Be the first to like this" at 0; at 1–2 see F-B1). Owners see the same.
 
 ### 3.4 Comments
