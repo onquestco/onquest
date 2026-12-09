@@ -9,5 +9,7 @@ next-env.d.ts
 
 # Playwright sessions saved by hand for tests/e2e (they hold sign-in tokens)
 tests/e2e/.auth/
+# Screenshot baselines for tests/e2e/layout.spec.ts, captured from main's preview
+tests/e2e/.layout-baseline/
 test-results/
 playwright-report/
