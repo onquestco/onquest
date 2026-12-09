@@ -65,6 +65,8 @@ const NEEDS_ACCOUNT = [
   /^\/create$/,
   /^\/notifications$/,
   /^\/settings(\/|$)/,
+  // The desktop nav's Profile link on cached pages, which can't know whose profile to link (OQ-5).
+  /^\/profile$/,
   /^\/@[^/]+\/follow(ers|ing)$/,
 ];
 

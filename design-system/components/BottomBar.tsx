@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-// The app's bottom bar: tabs either side of one raised primary action (Create).
+// The app's bottom bar: tabs either side of one raised primary action (Create). Phones and tablets
+// only: from lg (1024 px) the desktop nav in the header takes over (OQ-5).
 
 export type Tab = { href: string; label: string; icon: ReactNode; active: boolean };
 
@@ -30,7 +31,7 @@ export function BottomBar({ left, right, action }: Props) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <div className="mx-auto flex max-w-lg items-center px-2 py-1">
         {left.map((tab) => (

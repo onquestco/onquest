@@ -20,4 +20,10 @@ describe('needsAccount', () => {
     expect(needsAccount('/home')).toBe(false);
     expect(needsAccount('/@riya/goa-trip')).toBe(false);
   });
+
+  it('the desktop nav’s /profile link needs one; handles under /@ never do', () => {
+    expect(needsAccount('/profile')).toBe(true);
+    expect(needsAccount('/profiles')).toBe(false);
+    expect(needsAccount('/@profile')).toBe(false);
+  });
 });
