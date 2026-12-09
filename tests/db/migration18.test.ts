@@ -9,7 +9,7 @@ import { ALEX, createTestDatabase, NEWCOMER, STRANGER } from './testDatabase';
 // it have no actor_key, only saved_by; they must get the liker's handle too. Everything else the
 // bell returned stays exactly as it was, except likes that have since been unliked, which go.
 
-const MIGRATION_18 = '20261208120000_18_named_like_notifications.sql';
+const MIGRATION_18 = '20261209091519_18_named_like_notifications.sql';
 const migrationsBefore18 = readdirSync(join(process.cwd(), 'supabase', 'migrations'))
   .filter((file) => file.endsWith('.sql'))
   .sort()
