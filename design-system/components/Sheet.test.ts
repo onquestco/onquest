@@ -6,10 +6,9 @@ import { Sheet, SheetCloseButton } from './Sheet';
 // Desktop sheets (desktop layout spec AC9). Rendered on the server, so no clicks: the Close
 // button's own onClick is called directly.
 
-const render = () =>
-  renderToStaticMarkup(
-    createElement(Sheet, { open: true, onClose: () => undefined, title: 'Sign in', children: 'Body' }),
-  );
+// Children go in createElement's third argument; the cast says so to the props type.
+const props = { open: true, onClose: () => undefined, title: 'Sign in' } as Parameters<typeof Sheet>[0];
+const render = () => renderToStaticMarkup(createElement(Sheet, props, 'Body'));
 
 describe('Sheet', () => {
   it('hides the drag handle and shows a Close button only from lg', () => {
