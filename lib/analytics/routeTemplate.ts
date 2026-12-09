@@ -11,6 +11,8 @@ const FIXED = new Set([
   '/blogs/new',
   '/create',
   '/notifications',
+  // Redirects straight to /@handle (desktop nav, OQ-5); listed so the screens test knows it.
+  '/profile',
   '/settings',
   '/settings/profile',
   '/login',

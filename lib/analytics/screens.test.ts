@@ -9,7 +9,8 @@ import { fromScreenFor, landingPageFor, SCREEN_ROUTES, SCREENS, screenFor } from
 // maps through routeTemplate to a row of the screens table (or is one of the known "other" pages).
 
 const root = process.cwd();
-const KNOWN_OTHER = ['/', '/quests/[key]/export', '/blogs/[key]', '/blogs/[key]/share', '/demo'];
+// /profile only redirects to /@handle (desktop layout spec §4.4), so it never sends a pageview.
+const KNOWN_OTHER = ['/', '/quests/[key]/export', '/blogs/[key]', '/blogs/[key]/share', '/demo', '/profile'];
 
 /** Every page.tsx under app/, as a route with the route-group segments removed. */
 function appRoutes(): string[] {

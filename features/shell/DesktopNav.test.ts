@@ -31,7 +31,8 @@ beforeEach(() => vi.mocked(askToSignIn).mockClear());
 describe('DesktopNav', () => {
   it('is hidden below lg, so phones and tablets keep the bottom bar', () => {
     const html = render({ profileHref: '/@riya', signedIn: true });
-    expect(html).toMatch(/^<nav aria-label="Main" class="hidden [^"]*lg:flex/);
+    // The Logo's image preload comes first in the markup, so no ^ here.
+    expect(html).toMatch(/<nav aria-label="Main" class="hidden [^"]*lg:flex/);
   });
 
   it('links Home, Explore, Quests and Profile, and marks the current one', () => {
