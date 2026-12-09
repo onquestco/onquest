@@ -6,6 +6,16 @@ export const GOA = '00000000-0000-4000-8000-0000000000a1'; // public
 export const GOKARNA = '00000000-0000-4000-8000-0000000000a2'; // unlisted
 export const SECRET = '00000000-0000-4000-8000-0000000000a3'; // private
 
+type Queryable = { query: (sql: string) => Promise<unknown> };
+
+/**
+ * Test-only clock. Likes reach the bell and email once a minute old (migration 18); rather than wait,
+ * move every notification two minutes into the past (as the superuser: nobody else can change rows).
+ */
+export async function ageNotifications(db: Queryable) {
+  await db.query(`update public.notifications set saved_at = saved_at - interval '2 minutes'`);
+}
+
 export async function createSocialDatabase() {
   const test = await createTestDatabase();
   await test.addUser(STRANGER);
@@ -20,6 +30,7 @@ export async function createSocialDatabase() {
     ...test,
     one,
     count,
+    ageNotifications: () => ageNotifications(test.db),
     like: (user: string, trip: string, liked = true) =>
       one<{ liked: boolean; notified: boolean; like_count: number }>(
         user,

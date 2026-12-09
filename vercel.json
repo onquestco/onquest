@@ -12,6 +12,10 @@
     {
       "path": "/api/cron/finish-deletions",
       "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/like-emails",
+      "schedule": "30 2 * * *"
     }
   ]
 }

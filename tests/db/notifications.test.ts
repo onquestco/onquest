@@ -25,6 +25,7 @@ beforeAll(async () => {
   await db.like(STRANGER, GOA);
   await db.like(NEWCOMER, GOA);
   await db.comment(NEWCOMER, GOKARNA, 'x'.repeat(100));
+  await db.ageNotifications(); // likes show once a minute old (migration 18; likeDelay.test.ts)
 }, 30_000);
 
 describe('list_my_notifications', () => {
@@ -84,7 +85,7 @@ describe('unread and seen', () => {
   });
 
   it('archives the old read row when it moves', async () => {
-    await db.like(STRANGER, GOKARNA);
+    await db.comment(STRANGER, GOKARNA, 'Nice');
     expect(await unread(ALEX)).toBe(1);
     await db.one(ALEX, 'select public.mark_notifications_seen($1) as result', [
       new Date(Date.now() + 1000).toISOString(),
@@ -110,6 +111,7 @@ describe('blog notifications (migration 17)', () => {
     await blogs.like(STRANGER, blogKey);
     await blogs.like(NEWCOMER, blogKey);
     await blogs.comment(NEWCOMER, blogKey, 'Which beach is this?');
+    await test.ageNotifications();
   }, 30_000);
 
   it("groups a blog's likes apart from a Quest's, and links to the blog", async () => {

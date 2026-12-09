@@ -38,7 +38,8 @@ in old emails keep working. New emails sign with the last one listed.
 2. Tap the stop link → one-button page → "Done". Settings shows that switch off; a new comment shows in
    the bell but sends no email.
 3. Gmail shows an "Unsubscribe" button next to the sender (the `List-Unsubscribe` header works).
-4. Like then unlike then like again from the same account → one email only.
+4. Like then unlike then like again from the same account → one email only, about a minute after the
+   first like (§6). Like then unlike within a minute → no email.
 
 ## 5. When the budget runs out
 
@@ -47,3 +48,40 @@ and the server logs "Notification email budget reached for today" once that day.
 friends test, upgrade Resend to Pro and raise `NOTIFY_EMAIL_DAILY_BUDGET`. (B-06 note: Resend's own
 daily limit resets on a UTC day boundary per their docs at the time of writing; check the dashboard's
 usage page if emails stop earlier than expected.)
+
+## 6. Like emails a minute late (migration 18, decision 0005)
+
+A like's email goes out only once the like is a minute old and still liked, so a quick
+like-then-unlike never emails anyone. `claim_due_like_emails` (migration 18) picks the due likes and
+records each in `email_send_log` so it is sent once; `/api/cron/like-emails` sends them. It runs:
+
+- after every like (each like sends the earlier ones that are due);
+- daily from Vercel (`vercel.json`, 02:30 UTC): Hobby crons run at most once a day, so this is
+  only a backstop;
+- **every minute from Supabase**, once the steps below are done. Until then a like's email waits
+  for the next like on the site, or the daily run.
+
+On **preview first, then production**, after migration 18 is applied and `CRON_SECRET` is set in
+Vercel (it already is for `finish-deletions`):
+
+1. Supabase → **Database → Extensions**: enable `pg_net` (pg_cron is already on: weekly retention).
+2. Supabase → **Project Settings → Vault → Add secret**: `like_emails_url` =
+   `https://onquest.in/api/cron/like-emails` (preview: the preview's own URL), and `cron_secret` =
+   the same value as Vercel's `CRON_SECRET` for that environment. Never paste either anywhere else.
+3. SQL editor:
+   ```sql
+   select cron.schedule('onquest-like-emails', '* * * * *', $$
+     select net.http_get(
+       url := (select decrypted_secret from vault.decrypted_secrets where name = 'like_emails_url'),
+       headers := jsonb_build_object('Authorization', 'Bearer ' ||
+         (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')),
+       timeout_milliseconds := 30000)
+   $$);
+   ```
+4. Check: like someone else's Quest, wait two minutes → one email "@{handle} liked your Quest …".
+   Like then unlike within a minute → no email, and nothing in the owner's bell.
+   `select * from cron.job_run_details order by start_time desc limit 5;` shows the runs, and
+   `select status_code from net._http_response order by created desc limit 5;` shows 200s.
+
+To stop it: `select cron.unschedule('onquest-like-emails');`. On rollback to the previous release
+the route 404s (harmless); unschedule it anyway.

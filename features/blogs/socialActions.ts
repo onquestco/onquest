@@ -8,7 +8,7 @@ import { commentDeletedProperties, stateChanged } from '@/features/trip-page/con
 import { reactionError } from '@/features/trip-page/socialRows';
 import { action } from '@/lib/action';
 import { trackServer } from '@/lib/analytics/server';
-import { notifyBlogOwner } from '@/lib/email/notifyServer';
+import { notifyBlogOwner, sendDueLikeEmails } from '@/lib/email/notifyServer';
 import { COMMENT_MAX, type Comment } from '@/lib/social/schema';
 import { commentPostedProperties, likedProperties } from './blogEvents';
 import { refreshBlogSocial } from './refreshBlog';
@@ -34,8 +34,9 @@ export const setBlogLike = action(LikeSchema, async ({ blogKey, liked, source },
   if (error) throw new Error('Could not save like');
   const result = z.object({ liked: z.boolean(), notified: z.boolean(), like_count: z.number() }).parse(data);
   refreshBlogSocial(blogKey);
-  // Only a person's first like ever on this blog notifies (the bell did, so the email does too).
+  // Only a person's first like ever on this blog notifies (the bell after a minute, if still liked).
   if (result.notified) after(() => notifyBlogOwner({ kind: 'like', blogKey, actorKey: user.id }));
+  after(() => sendDueLikeEmails()); // like emails go out a minute late, if still liked (decision 0005)
   after(async () => {
     if (!stateChanged(likedBefore, result.liked)) return;
     const ownerKey = await ownerKeyOf('blog', blogKey);

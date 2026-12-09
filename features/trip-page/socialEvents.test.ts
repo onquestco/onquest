@@ -17,6 +17,7 @@ const { USER, OWNER, mocks } = vi.hoisted(() => ({
     rpc: vi.fn(),
     trackServer: vi.fn(),
     notifyQuestOwner: vi.fn(),
+    sendDueLikeEmails: vi.fn(),
     notifyFollowed: vi.fn(),
     likedNow: vi.fn(),
     followsNow: vi.fn(),
@@ -43,6 +44,7 @@ vi.mock('@/lib/analytics/server', () => ({ trackServer: mocks.trackServer }));
 vi.mock('@/lib/email/notifyServer', () => ({
   notifyQuestOwner: mocks.notifyQuestOwner,
   notifyFollowed: mocks.notifyFollowed,
+  sendDueLikeEmails: mocks.sendDueLikeEmails,
 }));
 vi.mock('./contentFacts', () => ({
   likedNow: mocks.likedNow,

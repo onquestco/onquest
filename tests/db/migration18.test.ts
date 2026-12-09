@@ -1,14 +1,13 @@
-import { randomUUID } from 'node:crypto';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { asServiceRole, blogFunctions } from './blogHelpers';
-import { GOA, GOKARNA } from './socialHelpers';
+import { ageNotifications, GOA, GOKARNA } from './socialHelpers';
 import { ALEX, createTestDatabase, NEWCOMER, STRANGER } from './testDatabase';
 
 // Migration 18 (OQ-23, decision 0005): like notifications name the liker. Like rows written before
 // it have no actor_key, only saved_by; they must get the liker's handle too. Everything else the
-// bell returned stays exactly as it was, and a liker without a profile is still nobody.
+// bell returned stays exactly as it was, except likes that have since been unliked, which go.
 
 const MIGRATION_18 = '20261208120000_18_named_like_notifications.sql';
 const migrationsBefore18 = readdirSync(join(process.cwd(), 'supabase', 'migrations'))
@@ -39,12 +38,10 @@ beforeAll(async () => {
   await asServiceRole(test, 'select public.grant_feature_access($1, $2)', ['blogs', 'alex']);
   blogKey = (await blogFunctions(test).posted(ALEX, { slug: 'goa-on-15k' })).key;
   await test.queryAs(STRANGER, 'select public.set_blog_like($1, true)', [blogKey]);
-  // A like whose liker has no profile any more (or never had one): stays "Someone".
-  await test.db.query(
-    `insert into public.notifications (key, recipient_key, kind, trip_key, saved_at, saved_by, save_reason)
-     values (gen_random_uuid(), $1, 'like', $2, now() - interval '2 days', $3, 'create')`,
-    [ALEX, GOKARNA, randomUUID()],
-  );
+  // A like that was later taken back: the old bell still lists it, the new one doesn't.
+  await test.queryAs(NEWCOMER, 'select public.set_like($1, true)', [GOKARNA]);
+  await test.queryAs(NEWCOMER, 'select public.set_like($1, false)', [GOKARNA]);
+  await ageNotifications(test.db); // past migration 18's one-minute wait
   const named = await test.db.query<{ n: number }>(
     `select count(*) n from public.notifications where kind = 'like' and actor_key is not null`,
   );
@@ -57,13 +54,16 @@ beforeAll(async () => {
 
 const withoutActor = (item: Item | undefined) =>
   Object.fromEntries(Object.entries(item ?? {}).filter(([name]) => name !== 'actor'));
+const isUnliked = (item: Item) => item.kind === 'like' && item.quest?.key === GOKARNA;
 
 describe('after migration 18', () => {
   it('returns the same items in the same order, with the same fields apart from like actors', () => {
-    expect(after.map((item) => item.key)).toEqual(before.map((item) => item.key));
+    const kept = before.filter((item) => !isUnliked(item));
+    expect(kept).toHaveLength(before.length - 1);
+    expect(after.map((item) => item.key)).toEqual(kept.map((item) => item.key));
     after.forEach((item, i) => {
-      if (item.kind === 'like') expect(withoutActor(item)).toEqual(withoutActor(before[i]));
-      else expect(item).toEqual(before[i]);
+      if (item.kind === 'like') expect(withoutActor(item)).toEqual(withoutActor(kept[i]));
+      else expect(item).toEqual(kept[i]);
     });
     expect(before.filter((item) => item.kind === 'like').every((item) => !item.actor)).toBe(true);
   });
@@ -76,10 +76,16 @@ describe('after migration 18', () => {
     expect(blogLikes).toMatchObject({ like_count: 1, actor: { handle: 'sam' } });
   });
 
-  it('leaves out the actor when the liker has no profile', () => {
-    const unknown = after.find((item) => item.kind === 'like' && item.quest?.key === GOKARNA);
-    expect(unknown).toMatchObject({ like_count: 1 });
-    expect(unknown).not.toHaveProperty('actor');
+  it('drops an old like whose liker has since unliked', () => {
+    expect(after.some(isUnliked)).toBe(false);
+  });
+
+  it('never emails old like rows: the previous code already emailed them', async () => {
+    const claimed = await asServiceRole<{ result: unknown[] }>(
+      test,
+      'select public.claim_due_like_emails(70, 20) as result',
+    );
+    expect(claimed[0]?.result).toEqual([]);
   });
 
   it('stores the liker on new like notifications (the old check is gone)', async () => {
@@ -89,6 +95,7 @@ describe('after migration 18', () => {
       [GOKARNA],
     );
     expect(rows.rows.map((row) => row.actor_key)).toEqual([STRANGER]);
+    await ageNotifications(test.db);
     const newest = (await bell()).find((item) => item.kind === 'like' && item.quest?.key === GOKARNA);
     expect(newest).toMatchObject({ like_count: 1, actor: { handle: 'sam' } });
   });

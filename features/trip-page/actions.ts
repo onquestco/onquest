@@ -8,7 +8,7 @@ import { action } from '@/lib/action';
 import { QUEST_LIKE_SOURCE_CODE } from '@/lib/analytics/codes';
 import { trackServer } from '@/lib/analytics/server';
 import { tripSocialTag } from '@/lib/cacheTags';
-import { notifyQuestOwner } from '@/lib/email/notifyServer';
+import { notifyQuestOwner, sendDueLikeEmails } from '@/lib/email/notifyServer';
 import type { Comment } from '@/lib/social/schema';
 import { deletedCommentSavedAt, likedNow, ownerKeyOf } from './contentFacts';
 import {
@@ -36,8 +36,10 @@ export const setLike = action(LikeSchema, async ({ tripKey, liked, source }, { u
   if (error) throw new Error('Could not save like');
   const result = z.object({ liked: z.boolean(), notified: z.boolean(), like_count: z.number() }).parse(data);
   updateTag(tripSocialTag(tripKey));
-  // Only a person's first like ever on this Quest notifies (the bell did, so the email does too).
+  // Only a person's first like ever on this Quest notifies. Its email goes out a minute later if
+  // still liked; each like also sends any earlier likes that are due by now (decision 0005).
   if (result.notified) after(() => notifyQuestOwner({ kind: 'like', tripKey, actorKey: user.id }));
+  after(() => sendDueLikeEmails());
   after(async () => {
     if (!stateChanged(likedBefore, result.liked)) return;
     const properties = contentLikedProperties('quest', tripKey, {

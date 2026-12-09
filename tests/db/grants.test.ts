@@ -75,6 +75,7 @@ const EXPECTED: Record<string, string[]> = {
   run_retention_cleanup: SERVER,
   get_unavailable_trip_key: SERVER,
   claim_email_budget: SERVER,
+  claim_due_like_emails: SERVER, // like emails a minute late (migration 18)
   save_profile_settings_as_admin: SERVER,
   mark_account_deleted: SERVER,
   delete_account_data: SERVER,
@@ -103,6 +104,7 @@ const EXPECTED: Record<string, string[]> = {
   archive_blog_draft: NOBODY,
   insert_blog_draft: NOBODY,
   can_see_blog: NOBODY,
+  like_is_live: NOBODY,
   blog_card_json: NOBODY,
   public_blogs_scored: NOBODY,
 };
