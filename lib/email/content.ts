@@ -1,7 +1,8 @@
 import { escapeHtml } from './escape';
 import type { EmailKind } from './links';
 
-// The notification emails (spec B §3.5): plain and short. User text is escaped and cut.
+// The notification emails (spec B §3.5): plain and short. User text is escaped and cut. People
+// are named by @handle only (decision 0005); "Someone" when the person is gone or unknown.
 
 export type NotificationEmail = {
   kind: EmailKind;
@@ -11,7 +12,8 @@ export type NotificationEmail = {
   questTitle?: string;
   /** Absolute URL of the Quest or blog (like, comment) or the follower's profile (follow). */
   url: string;
-  actorName?: string;
+  /** Without the @. */
+  actorHandle?: string;
   commentBody?: string;
   unsubscribeUrl: string;
 };
@@ -24,10 +26,10 @@ const cut = (text: string, length: number) => {
 export function buildNotificationEmail(email: NotificationEmail) {
   const thing = email.target === 'blog' ? 'blog' : 'Quest';
   const title = cut(email.questTitle ?? `your ${thing}`, 60);
-  const name = cut(email.actorName ?? 'Someone', 40);
+  const name = email.actorHandle ? `@${cut(email.actorHandle, 40)}` : 'Someone';
   const subject =
     email.kind === 'like'
-      ? `Someone liked your ${thing} ${title}`
+      ? `${name} liked your ${thing} ${title}`
       : email.kind === 'comment'
         ? `${name} commented on ${title}`
         : `${name} started following you on OnQuest`;

@@ -3,7 +3,8 @@ import { blogFunctions } from './blogHelpers';
 import { createSocialDatabase, GOA, GOKARNA } from './socialHelpers';
 import { ALEX, NEWCOMER, STRANGER } from './testDatabase';
 
-// The bell (spec B §3.5): recipient only, likes grouped and anonymous, read state moves forward.
+// The bell (spec B §3.5): recipient only, likes grouped and naming the newest liker (migration 18),
+// read state moves forward.
 
 let db: Awaited<ReturnType<typeof createSocialDatabase>>;
 type Item = {
@@ -24,10 +25,11 @@ beforeAll(async () => {
   await db.like(STRANGER, GOA);
   await db.like(NEWCOMER, GOA);
   await db.comment(NEWCOMER, GOKARNA, 'x'.repeat(100));
+  await db.ageNotifications(); // likes show once a minute old (migration 18; likeDelay.test.ts)
 }, 30_000);
 
 describe('list_my_notifications', () => {
-  it('groups likes per Quest per day without naming anyone, and shows comments with who and what', async () => {
+  it('groups likes per Quest per day with the newest liker, and shows comments with who and what', async () => {
     const items = await list(ALEX);
     expect(items.map((item) => item.kind)).toEqual(['comment', 'like']);
     const [comment, likes] = items;
@@ -36,8 +38,8 @@ describe('list_my_notifications', () => {
       like_count: 2,
       unread: true,
       quest: { key: GOA, path: '/@alex/goa-2026' },
+      actor: { handle: 'riya' }, // NEWCOMER liked after STRANGER
     });
-    expect(likes).not.toHaveProperty('actor');
     expect(comment).toMatchObject({ actor: { handle: 'riya' }, quest: { path: '/@alex/gokarna-k3f9x2' } });
     expect(comment?.comment_excerpt).toHaveLength(80);
   });
@@ -83,7 +85,7 @@ describe('unread and seen', () => {
   });
 
   it('archives the old read row when it moves', async () => {
-    await db.like(STRANGER, GOKARNA);
+    await db.comment(STRANGER, GOKARNA, 'Nice');
     expect(await unread(ALEX)).toBe(1);
     await db.one(ALEX, 'select public.mark_notifications_seen($1) as result', [
       new Date(Date.now() + 1000).toISOString(),
@@ -109,6 +111,7 @@ describe('blog notifications (migration 17)', () => {
     await blogs.like(STRANGER, blogKey);
     await blogs.like(NEWCOMER, blogKey);
     await blogs.comment(NEWCOMER, blogKey, 'Which beach is this?');
+    await test.ageNotifications();
   }, 30_000);
 
   it("groups a blog's likes apart from a Quest's, and links to the blog", async () => {
@@ -119,10 +122,10 @@ describe('blog notifications (migration 17)', () => {
       blog: { key: blogKey, title: 'Goa on 15k', path: '/@alex/blog/goa-on-15k' },
     });
     expect(blogLikes).not.toHaveProperty('quest');
-    expect(blogLikes).not.toHaveProperty('actor');
+    expect(blogLikes).toMatchObject({ actor: { handle: 'riya' } });
     expect(blogLikes?.blog?.photo_folder).toBe(`${ALEX}/${blogKey}`);
     expect(blogLikes?.blog).toHaveProperty('cover_photo_key');
-    expect(questLikes).toMatchObject({ kind: 'like', like_count: 1, quest: { key: GOA } });
+    expect(questLikes).toMatchObject({ kind: 'like', like_count: 1, quest: { key: GOA }, actor: { handle: 'sam' } });
     expect(questLikes).not.toHaveProperty('blog');
     expect(comment).toMatchObject({
       kind: 'comment',

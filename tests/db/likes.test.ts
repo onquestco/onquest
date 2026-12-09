@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createSocialDatabase, GOA, GOKARNA, SECRET } from './socialHelpers';
 import { ALEX, NEWCOMER, STRANGER } from './testDatabase';
 
-// Likes (spec B §3.3): one per person, set-state taps, anonymous to everyone but the liker.
+// Likes (spec B §3.3): one per person, set-state taps. The owner's bell names the liker (migration
+// 18, decision 0005); the likes table and the public counts still name nobody.
 
 let db: Awaited<ReturnType<typeof createSocialDatabase>>;
 beforeAll(async () => {
@@ -58,13 +59,13 @@ describe('set_like', () => {
     );
   });
 
-  it('never tells the owner who liked: not in notifications, not in the likes they can read', async () => {
-    const notifications = await db.queryAs<{ actor_key: string | null }>(
+  it("names the liker in the owner's notification only: not in likes they can read, not publicly", async () => {
+    const notifications = await db.queryAs<{ actor_key: string | null; saved_by: string }>(
       ALEX,
-      `select actor_key from public.notifications where kind = 'like'`,
+      `select actor_key, saved_by from public.notifications where kind = 'like'`,
     );
     expect(notifications.length > 0).toBe(true);
-    expect(notifications.every((row) => row.actor_key === null)).toBe(true);
+    expect(notifications.every((row) => row.actor_key !== null && row.actor_key === row.saved_by)).toBe(true);
     expect(await db.queryAs(ALEX, 'select * from public.likes where user_key <> $1', [ALEX])).toEqual([]);
     expect(JSON.stringify(await db.social(GOA))).not.toContain(NEWCOMER);
   });

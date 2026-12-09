@@ -169,15 +169,15 @@ BL-01 includes a read-only check on production: `select count(*) from public.tri
 ### 3.6 Notifications and email
 
 - `set_blog_like` and `post_blog_comment` write the notification in the same transaction as the like or comment, so B13 ("within 1 minute") holds as soon as the bell polls.
-- The rules are those of Quests: a like notifies only on that person's first like ever on that blog and names nobody. A comment notifies the writer unless they wrote it.
-- `list_my_notifications` groups likes per blog per day, the same as per Quest.
-- Bell text: "Someone liked {title}", "{n} people liked {title}", "{name} commented on {title}: "…"". Fallbacks are "your blog" and "{name} commented on your blog".
+- The rules are those of Quests: a like notifies only on that person's first like ever on that blog and names the liker by @handle (decision 0005, migration 18; it used to name nobody). A comment notifies the writer unless they wrote it.
+- `list_my_notifications` groups likes per blog per day, the same as per Quest, with the newest liker as `actor`, counting only likes a minute old and still liked (decision 0005).
+- Bell text (decision 0005: @handle only): "@{handle} liked {title}", "@{handle} and {n-1} others liked {title}" ("1 other" for two), "@{handle} commented on {title}: "…"". Fallbacks are "your blog", "@{handle} commented on your blog", and "Someone liked {title}" / "{n} people liked {title}" / "Someone commented …" when the person is gone or unknown.
 - Link: the blog path, plus `#comments` for comments.
 
 **Email when Resend arrives.**
 - `setBlogLike` and `postBlogComment` call `notifyBlogOwner()` (`lib/email/notifyServer.ts`) inside `after()`, the same as `notifyQuestOwner()`.
 - `notifyByEmail()` reads the same switches and budget. Today it returns `not_configured` and sends nothing.
-- When the CTO completes `docs/runbooks/email.md` (Resend key, domain, `EMAIL_LINK_SECRET`), blog emails start with no code change: subject "Someone liked your blog {title}" or "{name} commented on {title}", and the button "Open your blog".
+- When the CTO completes `docs/runbooks/email.md` (Resend key, domain, `EMAIL_LINK_SECRET`), blog emails start with no code change: subject "@{handle} liked your blog {title}" or "@{handle} commented on {title}" ("Someone" when the person is gone or unknown; decision 0005), and the button "Open your blog".
 - `email_send_log.kind` stays `like`/`comment`, so the daily budget is shared.
 
 ### 3.7 PRD question 5: SEO
@@ -700,7 +700,7 @@ Design system rules (decision 0002):
 | A blog never makes a linked Quest more visible | Yes | Decided 23 Nov (PRD "Changes after tech review" point 4). A **public** blog shows readers the card only for a **public** Quest. An unlisted Quest's card shows only on an **unlisted** blog, whose link is as hard to find as the Quest's own. So an unlisted Quest's URL never appears in a listed, indexed or sitemapped page. Private Quests are shown only to the writer, through `/me`. The linked key is never in `get_blog`. Changing a blog's visibility refreshes `blog-quests:{owner}`, so the card appears or disappears straight away |
 | Private blog keys don't leak | Yes | `get_blog_status` returns only the word. `/api/unavailable-blog` returns the key only to the owner (RLS) |
 | Referrer-Policy keeps unlisted URLs off other hosts | Yes | Existing header. Links in blog text open with `noopener` and the same policy |
-| Likes anonymous; view counts team-only | Yes | `get_blog_social` returns a count only. Like notifications carry no actor. Views exist only in PostHog |
+| Likes anonymous to viewers; view counts team-only | Yes | `get_blog_social` returns a count only. Like notifications name the liker to the writer only (decision 0005, migration 18). Views exist only in PostHog |
 | Account deletion (DPDP, docs/03 §B.4) | Yes | §5. Files, rows, archives, likes and comments are gone. Tombstones and handle claims are kept (the same as Quests) |
 | Abuse | Partly | Comment rate limit of 5 a minute per person across Quest and blog comments, enforced both ways (`post_comment` replaced, §4.3). Reporting and blocking are out of scope (PRD), so the owner's one-tap comment delete is what exists |
 | Feature access can't be self-granted | Yes | `feature_access` has no client grants. `grant_*`/`revoke_*` are service role only. `create_blog` checks in the database |
@@ -1014,7 +1014,7 @@ Not created (per instruction). Labels for each: `spec:blogs` plus the owner labe
 - Without `RESEND_API_KEY`, blog notifications return `not_configured` and the bell still works. With Resend configured (test deps), the email says "your blog".
 - The comment rate limit holds both ways (5 Quest comments → a blog comment is refused, and the reverse).
 - With blog items in the feed data, Home shows the same Quest cards as before and no broken card.
-- A blog like or comment reads "Someone liked {blog title}" / "{name} commented on {blog title}: …" and links to the blog path.
+- A blog like or comment reads "@{handle} liked {blog title}" / "@{handle} commented on {blog title}: …" (decision 0005) and links to the blog path.
 
 **Tests:** `tests/db/{blogSocial,blogDiscovery}.test.ts`, extended `notifications`, `feed`, `comments`, `accountDelete`, `retention`, `grants`, `noUpdates`. Unit: `notificationRows`, `notificationText`, `cardRows`, `HomeFeed.test.tsx`, `lib/email/*`, `taxonomy.test.ts`.
 

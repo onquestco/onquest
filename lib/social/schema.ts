@@ -30,7 +30,8 @@ export const NotificationItemSchema = z.object({
   savedAt: z.string(),
   unread: z.boolean(),
   likeCount: z.number().int().optional(), // grouped likes
-  actor: z.object({ handle: z.string(), name: z.string(), avatarUrl: z.string().optional() }).optional(), // never for likes
+  // Likes: the newest liker (migration 18). Absent when the person is gone or unknown.
+  actor: z.object({ handle: z.string(), name: z.string(), avatarUrl: z.string().optional() }).optional(),
   quest: z
     .object({ key: z.uuid(), title: z.string(), path: z.string(), coverThumb: z.string().optional() })
     .optional(),

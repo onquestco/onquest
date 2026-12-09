@@ -30,7 +30,7 @@ beforeAll(async () => {
 }, 30_000);
 
 describe('set_blog_like', () => {
-  it('is idempotent, and only the first like ever notifies (naming nobody)', async () => {
+  it('is idempotent, and only the first like ever notifies (naming the liker, migration 18)', async () => {
     expect(await blogs.like(STRANGER, publicBlog)).toEqual({ liked: true, notified: true, like_count: 1 });
     expect(await blogs.like(STRANGER, publicBlog)).toEqual({ liked: true, notified: false, like_count: 1 });
     expect(await blogs.like(STRANGER, publicBlog, false)).toEqual({ liked: false, notified: false, like_count: 0 });
@@ -39,8 +39,8 @@ describe('set_blog_like', () => {
     expect(await notifications(publicBlog, 'like')).toBe(1);
     expect(
       await db.count(
-        `select count(*) n from public.notifications where blog_key = $1 and (actor_key is not null or trip_key is not null)`,
-        [publicBlog],
+        `select count(*) n from public.notifications where blog_key = $1 and (actor_key is distinct from $2 or trip_key is not null)`,
+        [publicBlog, STRANGER],
       ),
     ).toBe(0);
     expect(await db.count('select count(*) n from public.blog_likes_archive where blog_key = $1', [publicBlog])).toBe(1);

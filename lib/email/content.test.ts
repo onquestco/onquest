@@ -7,10 +7,21 @@ const base = {
 };
 
 describe('buildNotificationEmail', () => {
-  it('never names who liked', () => {
-    const email = buildNotificationEmail({ ...base, kind: 'like', questTitle: 'Goa trip', actorName: 'Sam' });
-    expect(email.subject).toBe('Someone liked your Quest Goa trip');
-    expect(email.html.includes('Sam')).toBe(false);
+  it('names who liked, commented or followed by @handle only (decision 0005)', () => {
+    const like = buildNotificationEmail({ ...base, kind: 'like', questTitle: 'Goa trip', actorHandle: 'alok18' });
+    expect(like.subject).toBe('@alok18 liked your Quest Goa trip');
+    expect(like.text.startsWith('@alok18 liked your Quest Goa trip\n')).toBe(true);
+    const follow = buildNotificationEmail({ ...base, kind: 'follow', actorHandle: 'alok18' });
+    expect(follow.subject).toBe('@alok18 started following you on OnQuest');
+  });
+
+  it('says "Someone" when the person is gone or unknown', () => {
+    expect(buildNotificationEmail({ ...base, kind: 'like', questTitle: 'Goa trip' }).subject).toBe(
+      'Someone liked your Quest Goa trip',
+    );
+    expect(buildNotificationEmail({ ...base, kind: 'follow' }).subject).toBe(
+      'Someone started following you on OnQuest',
+    );
   });
 
   it('quotes the first 140 characters of a comment, escaped', () => {
@@ -18,7 +29,7 @@ describe('buildNotificationEmail', () => {
       ...base,
       kind: 'comment',
       questTitle: 'Goa trip',
-      actorName: 'Meera <script>',
+      actorHandle: 'meera<script>',
       commentBody: `<b>Hi</b> ${'x'.repeat(200)}`,
     });
     expect(email.html.includes('<script>')).toBe(false);
@@ -42,10 +53,10 @@ describe('buildNotificationEmail', () => {
       kind: 'comment',
       target: 'blog',
       questTitle: 'Goa on 15k',
-      actorName: 'Meera',
+      actorHandle: 'meera',
       commentBody: 'Lovely',
     });
-    expect(comment.subject).toBe('Meera commented on Goa on 15k');
+    expect(comment.subject).toBe('@meera commented on Goa on 15k');
     expect(comment.html).toContain('Open your blog');
     expect(comment.html.includes('your Quest')).toBe(false);
   });

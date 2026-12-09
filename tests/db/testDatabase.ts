@@ -67,8 +67,12 @@ export async function createTestDatabase({ upTo, seed = 'supabase/seed.sql' }: O
   await db.exec(STORAGE_GRANTS);
   if (seed) await db.exec(readFileSync(join(process.cwd(), seed), 'utf8'));
 
-  /** Applies the migrations after `upTo`, e.g. to test a backfill on older data. */
-  const migrateRest = () => runMigrations(allMigrations.slice(upTo ?? allMigrations.length));
+  /**
+   * Applies the migrations after `upTo`, e.g. to test a backfill on older data. `through` stops
+   * after the first N migrations, so a test of one migration isn't changed by later ones.
+   */
+  const migrateRest = (through?: number) =>
+    runMigrations(allMigrations.slice(upTo ?? allMigrations.length, through));
 
   /** Runs a query as a logged-out visitor (userId undefined) or as a signed-in user. */
   async function queryAs<T = Record<string, unknown>>(

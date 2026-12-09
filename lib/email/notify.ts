@@ -16,7 +16,7 @@ const SWITCH: Record<EmailKind, 'emailOnLike' | 'emailOnComment' | 'emailOnFollo
 export type NotifyEvent = {
   kind: EmailKind;
   recipientKey: string;
-  /** Never used for likes: the creator doesn't learn who liked. */
+  /** Who liked, commented or followed: named by @handle (decision 0005). */
   actorKey?: string;
   tripKey?: string;
   /** A like or comment on a blog (blogs spec §3.6), instead of tripKey. */
@@ -28,7 +28,7 @@ export type NotifyDeps = {
   recipient: (key: string) => Promise<{ email: string; settings: Record<string, unknown> } | null>;
   quest: (tripKey: string) => Promise<{ title: string; url: string } | null>;
   blog: (blogKey: string) => Promise<{ title: string; url: string } | null>;
-  person: (key: string) => Promise<{ name: string; url: string } | null>;
+  person: (key: string) => Promise<{ handle: string; url: string } | null>;
   claimBudget: (kind: EmailKind) => Promise<boolean>;
   overBudget: () => void;
   send: (email: OutgoingEmail) => Promise<'sent' | 'not_configured' | 'failed'>;
@@ -48,7 +48,7 @@ export async function notifyByEmail(event: NotifyEvent, deps: NotifyDeps): Promi
       : event.tripKey
         ? await deps.quest(event.tripKey)
         : null;
-    const actor = event.kind !== 'like' && event.actorKey ? await deps.person(event.actorKey) : null;
+    const actor = event.actorKey ? await deps.person(event.actorKey) : null;
     const page = event.kind === 'follow' ? actor?.url : quest?.url;
     if (!page) return 'failed';
     // app_opened counts the visit as coming from an email (entry_type 2); the page drops the tag.
@@ -64,7 +64,7 @@ export async function notifyByEmail(event: NotifyEvent, deps: NotifyDeps): Promi
       target: event.blogKey ? 'blog' : 'quest',
       questTitle: quest?.title,
       url,
-      actorName: actor?.name,
+      actorHandle: actor?.handle,
       commentBody: event.commentBody,
       unsubscribeUrl: stop,
     });
