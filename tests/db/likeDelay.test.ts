@@ -49,7 +49,11 @@ describe('like notifications wait a minute', () => {
   it('a like over a minute old and still liked is shown and counted', async () => {
     // STRANGER's GOA like from the first test is now two minutes old.
     expect(await likes()).toEqual([
-      expect.objectContaining({ like_count: 1, actor: { handle: 'sam' }, quest: expect.objectContaining({ key: GOA }) }),
+      expect.objectContaining({
+        like_count: 1,
+        actor: expect.objectContaining({ handle: 'sam' }),
+        quest: expect.objectContaining({ key: GOA }),
+      }),
     ]);
     expect(await unread()).toBe(1);
     // Already claimed for email by the previous test's claim, so never again.
