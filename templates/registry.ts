@@ -1,5 +1,6 @@
 import alpine from './alpine';
 import beach from './beach';
+import christmas from './christmas';
 import coastal from './coastal';
 import desert from './desert';
 import monsoon from './monsoon';
@@ -19,6 +20,7 @@ export const templates = {
   winter,
   monsoon,
   desert,
+  christmas,
 } satisfies Record<string, Template>;
 
 export type TemplateId = keyof typeof templates;

@@ -21,9 +21,15 @@ const COVER_WIDTH = 390;
 /**
  * Live templates, plus a draft's retired Beach or old Mountain so it keeps its look. A published
  * Quest only shows the look it has: switching it to another is not offered yet (templates spec D4).
+ * Highlighted templates (a seasonal look such as Christmas) come first; the rest keep their order.
  */
 export function templateChoices(currentId: string, isPublished: boolean): Template[] {
-  return isPublished ? [getTemplate(currentId)] : pickableTemplates(currentId);
+  if (isPublished) return [getTemplate(currentId)];
+  const choices = pickableTemplates(currentId);
+  return [
+    ...choices.filter((template) => template.highlight),
+    ...choices.filter((template) => !template.highlight),
+  ];
 }
 
 /** Screen 6: each template shown as its own cover page, in its own colours, fonts and decorations. */
@@ -47,11 +53,18 @@ export function ChooseTemplate({ tripKey }: { tripKey: string }) {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => {
-                  track('template_select', templateSelectProperties(tripKey, template.id, document.templateId));
+                  track(
+                    'template_select',
+                    templateSelectProperties(tripKey, template.id, document.templateId),
+                  );
                   setDocument({ ...document, templateId: template.id });
                 }}
                 className={`flex flex-col gap-2 rounded-lg border-2 p-2 text-left ${
-                  selected ? 'border-brand-strong bg-brand-wash' : 'border-line bg-surface'
+                  selected
+                    ? 'border-brand-strong bg-brand-wash'
+                    : template.highlight
+                      ? 'border-brand-tint bg-surface'
+                      : 'border-line bg-surface'
                 } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong`}
               >
                 <span className="relative block aspect-16/9 overflow-hidden rounded-md bg-surface-page">
@@ -59,6 +72,11 @@ export function ChooseTemplate({ tripKey }: { tripKey: string }) {
                   <ScaledFrame width={COVER_WIDTH}>
                     <template.TripPage trip={{ ...SAMPLE, templateId: template.id }} />
                   </ScaledFrame>
+                  {template.highlight && (
+                    <span className="absolute top-2 left-2 rounded-pill bg-brand-strong px-3 py-1 text-label font-semibold text-on-brand shadow-brand">
+                      {template.highlight}
+                    </span>
+                  )}
                 </span>
                 <span className="flex justify-between px-2 pb-1 text-body font-semibold text-ink">
                   {template.name}

@@ -30,6 +30,11 @@ export type Template = {
   name: string;
   /** retired = still renders existing Quests, never offered in the template picker. */
   status: 'live' | 'coming-soon' | 'retired';
+  /**
+   * A short label the template picker shows on this template's card, and lists the card first, while
+   * it is set (e.g. a seasonal look). Remove it to end the highlight; nothing stored depends on it.
+   */
+  highlight?: string;
   /** Used by toTripData() when the traveler leaves these empty. */
   defaults: { title: string; closingHeadline: string };
   theme: Theme;

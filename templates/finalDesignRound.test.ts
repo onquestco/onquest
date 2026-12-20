@@ -33,7 +33,7 @@ vi.mock('next/font/google', () => import('./shared/nextFontStub'));
 // The founder's final design round (docs/reference/templates/CHANGES-final.md): calmer backgrounds,
 // a stronger polaroid shadow, smaller text and a softer title shadow, in all six new templates.
 
-const TEMPLATES = ['coastal', 'alpine', 'roadtrip', 'winter', 'monsoon', 'desert'];
+const TEMPLATES = ['coastal', 'alpine', 'roadtrip', 'winter', 'monsoon', 'desert', 'christmas'];
 const css = (id: string) => readFileSync(join(import.meta.dirname, id, `${id}.module.css`), 'utf8');
 
 type PhotoPageData = Extract<QuestPage, { kind: 'photos' }>;

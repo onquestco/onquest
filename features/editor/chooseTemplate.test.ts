@@ -39,32 +39,36 @@ function choices(templateId: string, published = false) {
 }
 
 describe('ChooseTemplate', () => {
-  const LIVE = ['Coastal', 'Mountain', 'Roadtrip', 'Winter', 'Monsoon', 'Desert'];
-  const selecting = (index: number) =>
-    LIVE.map((name, i) => (i === index ? `${name} (selected)` : name));
+  // Christmas carries the "Xmas special" highlight, so the picker lists it first.
+  const LIVE = ['Christmas', 'Coastal', 'Mountain', 'Roadtrip', 'Winter', 'Monsoon', 'Desert'];
+  const selecting = (index: number) => LIVE.map((name, i) => (i === index ? `${name} (selected)` : name));
 
   it('a new Quest is offered every live template, Coastal selected (AC1, AC4)', () => {
-    expect(choices('coastal')).toEqual(selecting(0));
+    expect(choices('coastal')).toEqual(selecting(1));
   });
 
   it('a draft that picked the new Mountain keeps it selected', () => {
-    expect(choices('alpine')).toEqual(selecting(1));
+    expect(choices('alpine')).toEqual(selecting(2));
   });
 
   it('a draft that picked Roadtrip keeps it selected', () => {
-    expect(choices('roadtrip')).toEqual(selecting(2));
+    expect(choices('roadtrip')).toEqual(selecting(3));
   });
 
   it('a draft that picked Winter keeps it selected', () => {
-    expect(choices('winter')).toEqual(selecting(3));
+    expect(choices('winter')).toEqual(selecting(4));
   });
 
   it('a draft that picked Monsoon keeps it selected', () => {
-    expect(choices('monsoon')).toEqual(selecting(4));
+    expect(choices('monsoon')).toEqual(selecting(5));
   });
 
   it('a draft that picked Desert keeps it selected', () => {
-    expect(choices('desert')).toEqual(selecting(5));
+    expect(choices('desert')).toEqual(selecting(6));
+  });
+
+  it('a draft that picked Christmas keeps it selected', () => {
+    expect(choices('christmas')).toEqual(selecting(0));
   });
 
   it('a draft that chose Beach keeps it, selected, next to Coastal (AC2)', () => {
@@ -81,8 +85,16 @@ describe('ChooseTemplate', () => {
 });
 
 describe('templateChoices', () => {
+  it('lists a highlighted template first and shows its label on the card', () => {
+    expect(templateChoices('coastal', false)[0]?.highlight).toBe('Xmas special');
+    draft.current = { key: KEY, document: document('coastal'), setDocument: () => undefined };
+    const html = renderToStaticMarkup(createElement(ChooseTemplate, { tripKey: KEY }));
+    expect(html.match(/Xmas special/g)).toHaveLength(1);
+  });
+
   it('never offers a retired template the Quest isn’t using', () => {
     expect(templateChoices('coastal', false).map((template) => template.id)).toEqual([
+      'christmas',
       'coastal',
       'alpine',
       'roadtrip',

@@ -65,6 +65,7 @@ template,4,Monsoon,"template_select, quest_preview, quest_creation_complete, que
 template,5,Desert,"template_select, quest_preview, quest_creation_complete, quest_viewed",Yes
 template,6,"Beach (id beach, retired)","template_select, quest_preview, quest_creation_complete, quest_viewed",Old drafts only
 template,7,"Old Mountain (id mountain, retired)","template_select, quest_preview, quest_creation_complete, quest_viewed",Old drafts only
+template,8,Christmas,"template_select, quest_preview, quest_creation_complete, quest_viewed",Yes
 quest_viewed source,0,Shared link,quest_viewed,Yes
 quest_viewed source,1,Home feed,quest_viewed,Yes
 quest_viewed source,2,Suggested for you / Popular on OnQuest,quest_viewed,Yes
