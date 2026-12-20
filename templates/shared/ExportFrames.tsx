@@ -13,8 +13,8 @@ import styles from './scrapbook.module.css';
 export const STORY_SIZE = { width: 1080, height: 1920 };
 export const CAROUSEL_SIZE = { width: 1080, height: 1440 };
 const MAX_CAROUSEL_SLIDES = 20; // Instagram's limit
-// Carousel slides are 3:4, the tallest post Instagram takes (and its grid's shape): at 4:5 the 9:14
-// page squeezes so much that photos cover the titles.
+// Carousel slides are 3:4, the tallest photo Instagram keeps uncropped when posted from the app (and
+// its grid's shape), so the 9:14 page fills them with the least background added at the sides.
 
 // The icon: small and tucked into the corner, clear of the stamps and stickers pages put near it; an
 // orange tile with a white pin reads on light and dark pages alike. In a story it sits just below
@@ -73,6 +73,12 @@ function Frame({
   icon: { top: number; right: number };
   children: ReactNode;
 }) {
+  // The page is 9:14. A taller frame (the 9:16 story) stretches it: its layout is in % and cqw, so it
+  // just gets a little more room. A wider frame (the 3:4 slide) can't squeeze it without photos
+  // covering the titles, so the page keeps its shape in the middle and only its background
+  // stretches out to the edges, from a second copy of the page with everything else hidden.
+  const pageWidth = Math.min(size.width, Math.round((size.height * 9) / 14));
+  const widerThanPage = pageWidth < size.width;
   return (
     <div
       className={look.theme.fontClassName}
@@ -86,8 +92,25 @@ function Frame({
         fontFamily: 'var(--font-sans)',
       }}
     >
-      {/* The page fills the image: the stage takes the frame's shape (exportFit in the CSS). */}
-      <div className={styles.exportFit} style={{ position: 'absolute', inset: 0 }}>
+      {widerThanPage && (
+        <div
+          className={`${styles.exportFit} ${styles.exportBackdrop}`}
+          style={{ position: 'absolute', inset: 0 }}
+          aria-hidden
+        >
+          {children}
+        </div>
+      )}
+      <div
+        className={`${styles.exportFit} ${widerThanPage ? styles.exportOverBackdrop : ''}`}
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: (size.width - pageWidth) / 2,
+          width: pageWidth,
+        }}
+      >
         {children}
       </div>
       <OnQuestIcon position={icon} />

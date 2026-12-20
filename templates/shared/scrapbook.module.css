@@ -60,13 +60,25 @@
 }
 /* Instagram export: the page fills the whole image edge to edge (Swati 20 Dec), so it takes the
    frame's size and shape instead of the screen's, without the card's rounded corners and shadow.
-   Positions are % of the stage and sizes are cqw, so the page keeps its layout at 9:16 and 4:5. */
+   Positions are % of the stage and sizes are cqw, so a taller frame only spreads the page out. */
 .exportFit > .stage {
   width: 100%;
   height: 100%;
   aspect-ratio: auto;
   border-radius: 0;
   box-shadow: none;
+}
+/* A frame wider than the page: a full-width copy shows only the page's background (the stage colour
+   and the template's background picture, always the stage's first child svg), and the page itself
+   sits on it in the middle without its own background, so the two read as one picture. */
+.exportBackdrop > .stage > :not(svg:first-child) {
+  visibility: hidden;
+}
+.exportOverBackdrop > .stage {
+  background: transparent !important; /* over the inline stage colour, which the copy behind shows */
+}
+.exportOverBackdrop > .stage > svg:first-child {
+  visibility: hidden;
 }
 /* Nothing to tap in a picture. */
 .exportFit .openButton {
