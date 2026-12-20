@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Logo } from '@/design-system/components/Logo';
 import type { TripData } from '@/lib/trip/types';
 import type { Theme } from '../types';
 import { toQuestPages, type QuestPage } from './pages';
@@ -17,10 +16,12 @@ const MAX_CAROUSEL_SLIDES = 20; // Instagram's limit
 // Carousel slides are 3:4, the tallest photo Instagram keeps uncropped when posted from the app (and
 // its grid's shape), so the 9:14 page fills them with the least background added at the sides.
 
-// The logo: the app header's wordmark (design-system Logo, on-light file) on a small white pill, so
+// The logo: the app header's wordmark (the design system's on-light logo file in public/brand, drawn
+// here directly because templates keep clear of the app design system) on a small white pill, so
 // it reads on light and dark templates alike. It sits in its own band above the page, lined up with
 // the page's right edge, so it never covers the page's own titles, stamps or stickers.
 const LOGO_HEIGHT = 40;
+const LOGO_FILE = { src: '/brand/onquest-logo-on-light.svg', ratio: 1310.5 / 389.75 };
 const LOGO_PILL = { padX: 18, padY: 10 };
 const LOGO_PILL_HEIGHT = LOGO_HEIGHT + LOGO_PILL.padY * 2;
 const LOGO_GAP = 20;
@@ -73,7 +74,12 @@ function OnQuestLogo({ top, right }: { top: number; right: number }) {
         boxShadow: '0 4px 14px rgba(0, 0, 0, 0.22)',
       }}
     >
-      <Logo variant="on-light" height={LOGO_HEIGHT} />
+      <img
+        src={LOGO_FILE.src}
+        alt="OnQuest"
+        height={LOGO_HEIGHT}
+        width={Math.round(LOGO_HEIGHT * LOGO_FILE.ratio)}
+      />
     </div>
   );
 }
