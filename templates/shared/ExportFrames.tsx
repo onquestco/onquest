@@ -83,12 +83,8 @@ function Frame({
 }) {
   // The page keeps its 9:14 shape: stretching or squeezing it moves photos over titles or leaves
   // gaps. Its background reaches the image's edges from a second copy of the page with everything
-  // but the background hidden, so there is no border around it. When the page is full height (the
-  // carousel), it keeps its own background, which lines up exactly with its photos and stickers, and
-  // the copy only shows in the thin strips at the sides; in the story the copy is the whole
-  // background, since the page's own would end in a visible edge above and below it.
+  // but the background hidden, so there is no border around it.
   const pageWidth = Math.round((page.height * 9) / 14);
-  const fullHeight = page.top === 0 && page.height === size.height;
   return (
     <div
       className={look.theme.fontClassName}
@@ -111,7 +107,7 @@ function Frame({
         {children}
       </div>
       <div
-        className={fullHeight ? styles.exportFit : `${styles.exportFit} ${styles.exportOverBackdrop}`}
+        className={`${styles.exportFit} ${styles.exportOverBackdrop}`}
         style={{
           position: 'absolute',
           top: page.top,
