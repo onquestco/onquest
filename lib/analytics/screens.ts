@@ -29,6 +29,8 @@ type Row = { screen: Screen; fromScreen: (typeof FROM_SCREEN_CODE)[keyof typeof 
 
 const code = FROM_SCREEN_CODE;
 const ROWS: Record<string, Row> = {
+  // onquest.in/ is the signed-out Home (the indexable landing page), so it counts as Home.
+  '/': { screen: 'home', fromScreen: code.home },
   '/home': { screen: 'home', fromScreen: code.home },
   '/explore': { screen: 'explore', fromScreen: code.explore },
   '/quests': { screen: 'quests', fromScreen: code.quests_tab },
@@ -70,6 +72,7 @@ export function fromScreenFor(template: string): Row['fromScreen'] {
 }
 
 const LANDING: Partial<Record<string, (typeof LANDING_PAGE_CODE)[keyof typeof LANDING_PAGE_CODE]>> = {
+  '/': LANDING_PAGE_CODE.home,
   '/home': LANDING_PAGE_CODE.home,
   '/@[handle]/[slug]': LANDING_PAGE_CODE.quest_page,
   '/@[handle]/blog/[slug]': LANDING_PAGE_CODE.blog_page,

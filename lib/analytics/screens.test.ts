@@ -10,7 +10,7 @@ import { fromScreenFor, landingPageFor, SCREEN_ROUTES, SCREENS, screenFor } from
 
 const root = process.cwd();
 // /profile only redirects to /@handle (desktop layout spec §4.4), so it never sends a pageview.
-const KNOWN_OTHER = ['/', '/quests/[key]/export', '/blogs/[key]', '/blogs/[key]/share', '/demo', '/profile'];
+const KNOWN_OTHER = ['/quests/[key]/export', '/blogs/[key]', '/blogs/[key]/share', '/demo', '/profile'];
 
 /** Every page.tsx under app/, as a route with the route-group segments removed. */
 function appRoutes(): string[] {
@@ -68,6 +68,12 @@ describe('screens', () => {
     const template = routeTemplate(samplePath(visible));
     expect(template).toBe(visible);
     expect(SCREEN_ROUTES.includes(template) || KNOWN_OTHER.includes(template)).toBe(true);
+  });
+
+  it('counts onquest.in/ (the signed-out Home) as Home', () => {
+    expect(routeTemplate('/')).toBe('/');
+    expect([screenFor('/'), fromScreenFor('/')]).toEqual([screenFor('/home'), fromScreenFor('/home')]);
+    expect(landingPageFor('/')).toBe(landingPageFor('/home'));
   });
 
   it('matches the spec table', () => {
