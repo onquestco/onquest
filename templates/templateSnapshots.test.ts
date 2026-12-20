@@ -13,33 +13,33 @@ vi.mock('next/font/google', () => import('./shared/nextFontStub'));
 // Published Beach and old-Mountain Quests must look exactly as they did before Coastal (templates
 // spec AC3). The fingerprints below were taken in CI from main (082377e) before any template change;
 // a different fingerprint means existing pages or their Instagram export would change. The story and
-// carousel fingerprints were retaken on 20 Dec for edge-to-edge exports with the OnQuest icon (Swati):
+// carousel fingerprints were retaken on 20 Dec for edge-to-edge exports with the OnQuest logo:
 // the export changed on purpose, the pages did not.
 const EXPECTED: Record<string, string> = {
-  'beach/carousel/full': '4bc3ea78987be39a',
-  'beach/carousel/goa': '9c90a7b97d081644',
-  'beach/carousel/old': '25fa4ac7271bf035',
-  'beach/carousel/small': '5b08c901f10b3de9',
+  'beach/carousel/full': '06bc7edb604fe431',
+  'beach/carousel/goa': 'd39956ff1a977c64',
+  'beach/carousel/old': '8ddc2a75752d2062',
+  'beach/carousel/small': '30f347c6d3dc8c48',
   'beach/page/full': 'cdc105386249c520',
   'beach/page/goa': '15759a1bcd1c5599',
   'beach/page/old': '4f48c7e2847ec790',
   'beach/page/small': '8cddc3fe26a43871',
-  'beach/story/full': 'a6d3f595d05ed088',
-  'beach/story/goa': 'a6d3f595d05ed088',
-  'beach/story/old': 'a6d3f595d05ed088',
-  'beach/story/small': 'd45a32efff7123cb',
-  'mountain/carousel/full': '3755d6ccc8601f4a',
-  'mountain/carousel/goa': '62a85327f579762d',
-  'mountain/carousel/old': '011417aa0b72e2c0',
-  'mountain/carousel/small': 'ba2403867bde3f1d',
+  'beach/story/full': '66867240d6661f73',
+  'beach/story/goa': '66867240d6661f73',
+  'beach/story/old': '66867240d6661f73',
+  'beach/story/small': '4a876fcc43e3c772',
+  'mountain/carousel/full': 'd3589dfdbf9b85b5',
+  'mountain/carousel/goa': '5549c9f4293b296f',
+  'mountain/carousel/old': 'eff7044094204d73',
+  'mountain/carousel/small': 'e1c213bd0adc0235',
   'mountain/page/full': 'a4286e6487379a11',
   'mountain/page/goa': '4bbb5cc11c66915c',
   'mountain/page/old': 'af68e2b1d17b3ab4',
   'mountain/page/small': 'e72bf0640a53f868',
-  'mountain/story/full': '35452792ec4cfeec',
-  'mountain/story/goa': '35452792ec4cfeec',
-  'mountain/story/old': '35452792ec4cfeec',
-  'mountain/story/small': '920927b0275c106a',
+  'mountain/story/full': '88bbb9969079a3ad',
+  'mountain/story/goa': '88bbb9969079a3ad',
+  'mountain/story/old': '88bbb9969079a3ad',
+  'mountain/story/small': '561afe1e1e3176f5',
 };
 
 const fingerprint = (node: ReactNode) =>

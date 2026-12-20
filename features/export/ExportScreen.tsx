@@ -75,7 +75,7 @@ function Scaled({
   );
 }
 
-/** "Download for Instagram": a story and a carousel, each with the OnQuest icon (M17). */
+/** "Download for Instagram": a story and a carousel, each with the OnQuest logo (M17). */
 export function ExportScreen({ tripKey, trip, templateId }: Props) {
   const [photos, setPhotos] = useState<Record<string, string> | null>(null);
   const [status, setStatus] = useState<Status>('loading');
@@ -158,7 +158,7 @@ export function ExportScreen({ tripKey, trip, templateId }: Props) {
             ))}
           </div>
           <p className="text-label font-normal text-ink-muted">
-            Each image is your Quest&apos;s page, edge to edge, with the OnQuest icon in the corner.
+            Each image is your Quest&apos;s page, edge to edge, with the OnQuest logo in the corner.
           </p>
         </section>
 
