@@ -1,23 +1,24 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { TripData } from '@/lib/trip/types';
 import type { Theme } from '../types';
-import { shownLink } from './exportLink';
 import { toQuestPages, type QuestPage } from './pages';
 import styles from './scrapbook.module.css';
 
 // Instagram images (spec B §3.7): one story (1080 × 1920) and a carousel (1080 × 1350 each). Each
 // image is the Quest's own page (the same cover and photo pages people see on onquest.in, so
-// nothing is lost in export, Swati 21 Nov), centred on the template's paper, with the Quest's link
-// as small text underneath. Pure: the export screen renders these off-screen and saves each as a JPEG.
+// nothing is lost in export, Swati 21 Nov), filling the whole image edge to edge with the OnQuest
+// icon in the top right corner; no paper border and no printed link (Swati 20 Dec). Pure: the
+// export screen renders these off-screen and saves each as a JPEG.
 
 export const STORY_SIZE = { width: 1080, height: 1920 };
 export const CAROUSEL_SIZE = { width: 1080, height: 1350 };
 const MAX_CAROUSEL_SLIDES = 20; // Instagram's limit
 
-// Where the 9:14 page sits. Story: inside Instagram's safe area. Carousel: full height but for a
-// thin strip at the bottom for the link.
-const STORY_PAGE = { width: 920, top: 200 };
-const CAROUSEL_PAGE = { width: 810, top: 22 };
+// The icon: small, but an orange tile with a white pin reads on light and dark pages alike. In a
+// story it sits just below Instagram's own top bar (name, close button), which would cover it.
+const ICON_SIZE = 76;
+const STORY_ICON = { top: 200, right: 48 };
+const CAROUSEL_ICON = { top: 44, right: 44 };
 
 type PhotoPageData = Extract<QuestPage, { kind: 'photos' }>;
 
@@ -39,22 +40,36 @@ const themeVariables = ({ colors }: Theme) =>
     '--sky': colors.sky,
   }) as CSSProperties;
 
+/** The OnQuest app icon (public/brand), so a picture on Instagram still says where it's from. */
+function OnQuestIcon({ position }: { position: { top: number; right: number } }) {
+  return (
+    <img
+      src="/brand/onquest-app-icon.svg"
+      alt="OnQuest"
+      width={ICON_SIZE}
+      height={ICON_SIZE}
+      data-onquest-icon
+      style={{
+        position: 'absolute',
+        ...position,
+        borderRadius: Math.round(ICON_SIZE * 0.24),
+        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.28)',
+      }}
+    />
+  );
+}
+
 function Frame({
   look,
   size,
-  page,
-  url,
-  linkSize,
+  icon,
   children,
 }: {
   look: FrameLook;
   size: { width: number; height: number };
-  page: { width: number; top: number };
-  url: string;
-  linkSize: number;
+  icon: { top: number; right: number };
   children: ReactNode;
 }) {
-  const pageHeight = Math.round((page.width * 14) / 9);
   return (
     <div
       className={look.theme.fontClassName}
@@ -68,39 +83,11 @@ function Frame({
         fontFamily: 'var(--font-sans)',
       }}
     >
-      <div
-        className={styles.exportFit}
-        style={{
-          position: 'absolute',
-          top: page.top,
-          left: (size.width - page.width) / 2,
-          width: page.width,
-        }}
-      >
+      {/* The page fills the image: the stage takes the frame's shape (exportFit in the CSS). */}
+      <div className={styles.exportFit} style={{ position: 'absolute', inset: 0 }}>
         {children}
       </div>
-      {/* The watermark: the link in small, quiet text under the page (as small as it can be and
-          still be typed in, Swati 21 Nov). */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 40,
-          right: 40,
-          top: page.top + pageHeight,
-          height: 64,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: linkSize,
-          fontWeight: 600,
-          opacity: 0.6,
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {shownLink(url)}
-      </div>
+      <OnQuestIcon position={icon} />
     </div>
   );
 }
@@ -108,7 +95,7 @@ function Frame({
 /** The Instagram story: the Quest's cover page. */
 export function StoryFrame({ trip, look }: { trip: TripData; look: FrameLook }) {
   return (
-    <Frame look={look} size={STORY_SIZE} page={STORY_PAGE} url={trip.url} linkSize={24}>
+    <Frame look={look} size={STORY_SIZE} icon={STORY_ICON}>
       <look.Cover trip={trip} />
     </Frame>
   );
@@ -125,9 +112,7 @@ export function carouselFrames(trip: TripData, look: FrameLook): ReactNode[] {
       key={page.kind === 'photos' ? `${page.dayIndex}-${page.part}` : 'cover'}
       look={look}
       size={CAROUSEL_SIZE}
-      page={CAROUSEL_PAGE}
-      url={trip.url}
-      linkSize={20}
+      icon={CAROUSEL_ICON}
     >
       {page.kind === 'photos' ? (
         <look.Page trip={trip} page={page} pageNumber={pageNumber} />

@@ -4,7 +4,6 @@ import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { TripData } from '@/lib/trip/types';
-import { shownLink } from '../shared/exportLink';
 import { toQuestPages, type QuestPage } from '../shared/pages';
 import { CoverPage } from './CoverPage';
 import { CarouselFrames, StoryFrame } from './exportFrames';
@@ -235,12 +234,14 @@ describe('Christmas: scenery', () => {
 });
 
 describe('Christmas: Instagram export', () => {
-  it('makes a story and one carousel slide per page but the route, with the link', () => {
+  it('makes a story and one carousel slide per page but the route, with the OnQuest icon', () => {
     const story = renderToStaticMarkup(createElement(StoryFrame, { trip: big }));
-    expect(story).toContain(shownLink(big.url));
+    expect(story).toContain('data-onquest-icon');
+    expect(story).not.toContain(big.url.replace(/^https?:\/\//, ''));
     const slides = CarouselFrames({ trip: big });
     expect(slides).toHaveLength(6);
     const carousel = renderToStaticMarkup(createElement(Fragment, null, ...slides));
     expect(carousel).toContain(escaped(big.days[4]?.title ?? 'missing day'));
+    expect(carousel.match(/data-onquest-icon/g)).toHaveLength(slides.length);
   });
 });

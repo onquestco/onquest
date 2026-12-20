@@ -58,9 +58,15 @@
     0 26px 50px color-mix(in srgb, var(--ink) 22%, transparent);
   background: var(--sky);
 }
-/* Instagram export: the page at the frame's fixed width, not the screen's. */
+/* Instagram export: the page fills the whole image edge to edge (Swati 20 Dec), so it takes the
+   frame's size and shape instead of the screen's, without the card's rounded corners and shadow.
+   Positions are % of the stage and sizes are cqw, so the page keeps its layout at 9:16 and 4:5. */
 .exportFit > .stage {
   width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
 }
 /* Nothing to tap in a picture. */
 .exportFit .openButton {
