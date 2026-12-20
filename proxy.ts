@@ -25,6 +25,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    // onquest.in/ checks who's signed in to send them to Home.
+    '/',
     '/login',
     '/onboarding',
     '/welcome',
