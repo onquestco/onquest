@@ -3,9 +3,10 @@ const SUFFIX_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
 /**
  * Paths under /@handle that are pages, not Quests (spec C §4.4): a Quest titled "Followers" must
  * not hide the followers list. `blog` keeps /@handle/blog free for a future blog index (blogs
- * spec §3.3); Quests that already have that slug keep it.
+ * spec §3.3); Quests that already have that slug keep it. `opengraph-image` is the profile's link
+ * preview image (app/(public)/u/[handle]/opengraph-image.tsx), which a Quest slug would hide.
  */
-export const RESERVED_SLUGS = new Set(['followers', 'following', 'blog']);
+export const RESERVED_SLUGS = new Set(['followers', 'following', 'blog', 'opengraph-image']);
 
 /**
  * "My Goa Trip 2026!" → "my-goa-trip-2026". Falls back to `fallback` if nothing is left (titles

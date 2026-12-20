@@ -21,7 +21,8 @@ export function AppBottomBar({ handle }: { handle: string | null }) {
     href,
     label,
     icon,
-    active: path === href,
+    // onquest.in/ is Home for signed-out visitors, so the Home tab is lit there too.
+    active: path === href || (href === '/home' && path === '/'),
   });
   const tapped = (name: TabName) => track('tab_click', tabClickProperties(name, currentFromScreen()));
 

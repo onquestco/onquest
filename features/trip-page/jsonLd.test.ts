@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { goaTrip } from '@/lib/demo/goaTrip';
-import { serializeJsonLd, tripJsonLd } from './jsonLd';
+import { serializeJsonLd, tripBreadcrumbJsonLd, tripJsonLd } from './jsonLd';
 
 describe('tripJsonLd', () => {
   const data = tripJsonLd(goaTrip);
@@ -19,6 +19,32 @@ describe('tripJsonLd', () => {
 
   it('leaves out non-http images such as demo data URIs', () => {
     expect(data.image).toBeUndefined();
+  });
+});
+
+describe('tripBreadcrumbJsonLd', () => {
+  const trip = {
+    ...goaTrip,
+    title: 'My </script> Goa',
+    url: 'https://onquest.in/@riya/my-goa',
+    traveler: { ...goaTrip.traveler, handle: 'riya', profileUrl: 'https://onquest.in/@riya' },
+  };
+
+  it('is Home → @handle → title', () => {
+    const items = tripBreadcrumbJsonLd(trip).itemListElement;
+    expect(items.map((item) => [item.position, item.name, item.item])).toEqual([
+      [1, 'OnQuest', expect.any(String)],
+      [2, '@riya', 'https://onquest.in/@riya'],
+      [3, 'My </script> Goa', 'https://onquest.in/@riya/my-goa'],
+    ]);
+  });
+
+  it('skips the profile step when there is no profile (the /demo sample)', () => {
+    expect(tripBreadcrumbJsonLd(goaTrip).itemListElement.map((item) => item.position)).toEqual([1, 2]);
+  });
+
+  it('escapes "<" in the title once serialized', () => {
+    expect(serializeJsonLd(tripBreadcrumbJsonLd(trip))).not.toContain('<');
   });
 });
 

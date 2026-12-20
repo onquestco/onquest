@@ -29,7 +29,7 @@ export function desktopNavLinks(pathname: string, profileHref: string): NavLink[
     { href: '/explore', label: 'Explore' },
     { href: '/quests', label: 'Quests' },
     { href: profileHref, label: 'Profile' },
-  ].map((link) => ({ ...link, active: pathname === link.href }));
+  ].map((link) => ({ ...link, active: pathname === link.href || (link.href === '/home' && pathname === '/') }));
 }
 
 /** Create: signed in it opens the create chooser; signed out the sign-in popup, as on the bottom bar. */

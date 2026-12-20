@@ -5,12 +5,14 @@ import { color } from '@/design-system/tokens';
 import { SignInSheet } from '@/features/account/SignInSheet';
 import { Pageviews } from '@/lib/analytics/Pageviews';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { siteVerification } from '@/lib/siteVerification';
 import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME}: a home for your trips`, template: `%s` },
   description: 'Turn your trip photos into a beautiful, shareable scrapbook page and Instagram stories.',
+  verification: siteVerification(),
 };
 
 export const viewport: Viewport = {

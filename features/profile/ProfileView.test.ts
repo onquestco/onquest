@@ -91,8 +91,10 @@ const render = (change: Partial<Profile> = {}) =>
 describe('ProfileView', () => {
   it('a profile without blogs renders exactly as before blogs (no switch)', () => {
     const before = readFileSync(new URL('./profileBeforeBlogs.html', import.meta.url), 'utf8');
-    // Analytics v2 (AN-05) tags the Quest links with ?src=5 (Profile); nothing else may differ.
-    expect(render().replaceAll('?src=5"', '"')).toBe(before);
+    // Analytics v2 (AN-05) tags the Quest links with ?src=5 (Profile), and the SEO fix adds the
+    // JSON-LD script (invisible); nothing else may differ.
+    const withoutJsonLd = render().replace(/<script type="application\/ld\+json">.*?<\/script>/, '');
+    expect(withoutJsonLd.replaceAll('?src=5"', '"')).toBe(before);
     expect(render()).toContain('href="/@riya/quest-1?src=5"');
   });
 
@@ -111,6 +113,27 @@ describe('ProfileView', () => {
     expect(html).toContain('We stayed in Anjuna and rented a scooter.');
     // Someone else's list: no tags, no ⋯.
     expect(html).not.toContain('Manage Goa on 15k');
+  });
+});
+
+describe('ProfileView JSON-LD (docs/03 §C.3)', () => {
+  const script = (html: string) => html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1] ?? '';
+
+  it('is a ProfilePage about the Person, with a breadcrumb', () => {
+    const [page, breadcrumb] = JSON.parse(script(render()))['@graph'];
+    expect(page).toMatchObject({
+      '@type': 'ProfilePage',
+      mainEntity: { '@type': 'Person', name: 'Riya Shah', alternateName: '@riya', description: 'Beaches, buses and street food.' },
+    });
+    expect(page.mainEntity.url).toMatch(/\/@riya$/);
+    expect(breadcrumb['@type']).toBe('BreadcrumbList');
+    expect(breadcrumb.itemListElement.map((item: { name: string }) => item.name)).toEqual(['OnQuest', '@riya']);
+  });
+
+  it('escapes "<" in user text, so a bio can never close the script tag', () => {
+    const json = script(render({ bio: '</script><script>alert(1)</script>' }));
+    expect(json).not.toContain('<');
+    expect(JSON.parse(json)['@graph'][0].mainEntity.description).toBe('</script><script>alert(1)</script>');
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ProfileView } from './getProfile';
-import { profileMetadata } from './metadata';
+import { profileMetadata, profileSummary } from './metadata';
 
 const blogCard = {
   key: '00000000-0000-4000-8000-000000000020',
@@ -43,5 +43,18 @@ describe('profileMetadata', () => {
 
   it('describes it with the Quest count and places when there is no bio', () => {
     expect(profileMetadata(profile(2)).description).toBe('2 Quests on OnQuest: Goa');
+  });
+
+  it('has a large Twitter card and Open Graph profile tags', () => {
+    const metadata = profileMetadata(profile(2));
+    expect(metadata.twitter).toMatchObject({ card: 'summary_large_image', title: 'Riya (@riya)' });
+    expect(metadata.openGraph).toMatchObject({ type: 'profile', username: 'riya' });
+  });
+});
+
+describe('profileSummary', () => {
+  it('counts Quests and names a few places, for the preview image', () => {
+    expect(profileSummary(profile(2))).toBe('2 Quests · Goa');
+    expect(profileSummary({ ...profile(0), places: [] })).toBeUndefined();
   });
 });

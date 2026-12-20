@@ -49,6 +49,10 @@ describe('DesktopNav', () => {
     expect(desktopNavLinks('/@sam', '/@riya').some((link) => link.active)).toBe(false);
   });
 
+  it('marks Home on onquest.in/, the signed-out Home', () => {
+    expect(desktopNavLinks('/', '/profile').find((link) => link.active)?.label).toBe('Home');
+  });
+
   it('signed in shows the bell; signed out shows Sign in and the same sign-in Profile link as the bottom bar', () => {
     expect(render({ profileHref: '/@riya', signedIn: true })).toContain('Bell');
     const signedOut = render({ profileHref: '/login?next=%2Fhome', signedIn: false });

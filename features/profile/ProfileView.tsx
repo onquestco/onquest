@@ -1,6 +1,8 @@
 import { PinIcon } from '@/design-system/components/icons';
 import { SiteFooter } from '@/features/shell/SiteFooter';
+import { serializeJsonLd } from '@/features/trip-page/jsonLd';
 import type { ProfileView as Profile } from './getProfile';
+import { profileJsonLd } from './jsonLd';
 import { ProfileHeader } from './ProfileHeader';
 import { ProfileSections } from './ProfileSections';
 import { ProfileViewed } from './ProfileViewed';
@@ -37,6 +39,7 @@ export function ProfileView({ profile }: { profile: Profile }) {
         <ProfileSections quests={profile.quests} blogs={profile.blogs} />
         <SiteFooter />
       </main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(profileJsonLd(profile)) }} />
     </ProfileViewerProvider>
   );
 }
