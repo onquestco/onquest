@@ -165,6 +165,7 @@ const CASES: [string, Record<string, number>, Record<string, string>][] = [
       desert: 'Desert',
       beach: 'id beach',
       mountain: 'id mountain',
+      christmas: 'Christmas',
     },
   ],
   [

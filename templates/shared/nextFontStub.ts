@@ -17,6 +17,7 @@ export const Dancing_Script = font('Dancing_Script');
 export const Kaushan_Script = font('Kaushan_Script');
 export const Lilita_One = font('Lilita_One');
 export const Montserrat = font('Montserrat');
+export const Mountains_of_Christmas = font('Mountains_of_Christmas');
 export const Nunito = font('Nunito');
 export const Pacifico = font('Pacifico');
 export const Poppins = font('Poppins');

@@ -94,6 +94,7 @@ export const TEMPLATE_CODE = {
   desert: 5,
   beach: 6,
   mountain: 7,
+  christmas: 8,
 } as const;
 
 /** quest_viewed source: the ?src=<code> on in-app Quest links (withSrc in src.ts). */

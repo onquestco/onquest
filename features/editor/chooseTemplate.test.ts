@@ -39,9 +39,8 @@ function choices(templateId: string, published = false) {
 }
 
 describe('ChooseTemplate', () => {
-  const LIVE = ['Coastal', 'Mountain', 'Roadtrip', 'Winter', 'Monsoon', 'Desert'];
-  const selecting = (index: number) =>
-    LIVE.map((name, i) => (i === index ? `${name} (selected)` : name));
+  const LIVE = ['Coastal', 'Mountain', 'Roadtrip', 'Winter', 'Monsoon', 'Desert', 'Christmas'];
+  const selecting = (index: number) => LIVE.map((name, i) => (i === index ? `${name} (selected)` : name));
 
   it('a new Quest is offered every live template, Coastal selected (AC1, AC4)', () => {
     expect(choices('coastal')).toEqual(selecting(0));
@@ -67,6 +66,10 @@ describe('ChooseTemplate', () => {
     expect(choices('desert')).toEqual(selecting(5));
   });
 
+  it('a draft that picked Christmas keeps it selected', () => {
+    expect(choices('christmas')).toEqual(selecting(6));
+  });
+
   it('a draft that chose Beach keeps it, selected, next to Coastal (AC2)', () => {
     expect(choices('beach')).toEqual([...LIVE, 'Beach (selected)']);
   });
@@ -89,6 +92,7 @@ describe('templateChoices', () => {
       'winter',
       'monsoon',
       'desert',
+      'christmas',
     ]);
   });
 });

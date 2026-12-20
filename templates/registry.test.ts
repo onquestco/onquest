@@ -4,7 +4,7 @@ import { DEFAULT_TEMPLATE_ID, getTemplate, pickableTemplates, templates } from '
 vi.mock('next/font/google', () => import('./shared/nextFontStub'));
 
 const ids = (list: { id: string }[]) => list.map((template) => template.id);
-const LIVE = ['coastal', 'alpine', 'roadtrip', 'winter', 'monsoon', 'desert'];
+const LIVE = ['coastal', 'alpine', 'roadtrip', 'winter', 'monsoon', 'desert', 'christmas'];
 
 describe('template registry', () => {
   it('starts new Quests in a live template: Coastal', () => {
@@ -23,13 +23,14 @@ describe('template registry', () => {
     expect(getTemplate('unknown').id).toBe('beach');
   });
 
-  it('offers only live templates for a new Quest: Coastal, new Mountain, Roadtrip, Winter, Monsoon, Desert', () => {
+  it('offers only live templates for a new Quest: Coastal, new Mountain, Roadtrip, Winter, Monsoon, Desert, Christmas', () => {
     expect(ids(pickableTemplates('coastal'))).toEqual(LIVE);
     expect(ids(pickableTemplates('alpine'))).toEqual(LIVE);
     expect(ids(pickableTemplates('roadtrip'))).toEqual(LIVE);
     expect(ids(pickableTemplates('winter'))).toEqual(LIVE);
     expect(ids(pickableTemplates('monsoon'))).toEqual(LIVE);
     expect(ids(pickableTemplates('desert'))).toEqual(LIVE);
+    expect(ids(pickableTemplates('christmas'))).toEqual(LIVE);
     expect(ids(pickableTemplates('unknown'))).toEqual(LIVE);
   });
 
@@ -61,6 +62,12 @@ describe('template registry', () => {
     expect(templates.desert.status).toBe('live');
     expect(templates.desert.name).toBe('Desert');
     expect(getTemplate('desert').id).toBe('desert');
+  });
+
+  it('registers Christmas as live', () => {
+    expect(templates.christmas.status).toBe('live');
+    expect(templates.christmas.name).toBe('Christmas');
+    expect(getTemplate('christmas').id).toBe('christmas');
   });
 
   it('also offers a draft its current retired template', () => {
