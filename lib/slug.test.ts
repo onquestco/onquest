@@ -17,6 +17,7 @@ describe('unlisted slugs', () => {
 describe('reserved slugs', () => {
   it("never makes a Quest slug that's a profile page", () => {
     expect(slugify('Followers')).toBe('followers-trip');
+    expect(slugify('OpenGraph Image')).toBe('opengraph-image-trip');
     expect(slugify('Following!')).toBe('following-trip');
     expect(slugify('Followers of Goa')).toBe('followers-of-goa');
   });
