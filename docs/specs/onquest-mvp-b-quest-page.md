@@ -115,7 +115,8 @@ getTrip null ──get_trip_status──> 'private' → "This Quest is private."
 
 ### 3.7 Instagram export (M17)
 
-- `Template` gains `StoryFrame` (one 1080×1920 image: cover photo, title, dates, and the link as text, e.g. "onquest.in/@riya/goa-trip") and `CarouselFrames` (1080×1350 each: the cover, then one per page, each with the link in the footer). Pixel sizes, pure, built from `templates/shared` pieces.
+- `Template` gains `StoryFrame` (one 1080×1920 image: the cover page) and `CarouselFrames` (1080×1440 each, 3:4: the cover, then one per page). Each image is the page edge to edge with the OnQuest app icon in the top right corner (in the story, just below Instagram's top bar); the story stretches the 9:14 page, the 3:4 slides keep it at full height and stretch only its background to the sides. Pixel sizes, pure, built from `templates/shared` pieces.
+  - *Changed 20 Dec 2026 (Swati, CTO, PR #89):* the link printed on each image and the paper border around the page were removed, and slides went from 1080×1350 to 1080×1440 (Instagram keeps 3:4 photos uncropped when posted from the app). PRD M17 still says "each image showing the Quest's link": that wording needs the founder's sign-off.
 - The carousel is the cover plus at most 5 pages (taxonomy `slides` 2–6); a v1 trip with more pages exports its first 5.
 - `features/export/`: `ExportScreen` at `/quests/[key]/export` (owner, published only) shows the story and carousel scaled down; one **"Download all"** button (the taxonomy has only `format: all`) renders each frame off-screen with `modern-screenshot` (`domToJpeg`, quality 0.92), one at a time (iOS memory), after `document.fonts.ready` and `img.decode()`. Images come from the private `export.jpg` via signed URLs (1 hour) fetched to blob URLs (no tainted canvas), falling back to `display.webp` when a photo has no export file (old photos or an upload still running).
 - Delivery: all images (story + carousel) in one `navigator.share({ files })` when `navigator.canShare` accepts files (iOS and Android save to Photos or share to Instagram), else one download per image in sequence. No ZIP in the MVP (fewer dependencies; ≤ 7 images). One tap fires one `instagram_export_downloaded` (`format: all`, `slides` = carousel images).
@@ -136,7 +137,7 @@ export type Template = {
   theme: Theme;
   TripPage: (props: { trip: TripData }) => ReactNode;          // now a paged Quest
   StoryFrame: (props: { trip: TripData }) => ReactNode;        // 1080×1920
-  CarouselFrames: (props: { trip: TripData }) => ReactNode[];  // 1080×1350 each
+  CarouselFrames: (props: { trip: TripData }) => ReactNode[];  // 1080×1440 each (was 1080×1350 until 20 Dec 2026)
 };
 ```
 

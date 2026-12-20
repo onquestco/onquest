@@ -72,7 +72,7 @@
    and the template's background picture, always the stage's first child svg), and the page itself
    sits on it in the middle without its own background, so the two read as one picture. */
 .exportBackdrop > .stage > :not(svg:first-child) {
-  visibility: hidden;
+  display: none; /* its photos are also left out of the saved image (features/export/exportImages.ts) */
 }
 .exportOverBackdrop > .stage {
   background: transparent !important; /* over the inline stage colour, which the copy behind shows */

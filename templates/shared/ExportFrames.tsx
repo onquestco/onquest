@@ -20,8 +20,8 @@ const MAX_CAROUSEL_SLIDES = 20; // Instagram's limit
 // orange tile with a white pin reads on light and dark pages alike. In a story it sits just below
 // Instagram's own top bar (name, close button), which would cover it.
 const ICON_SIZE = 60;
-const STORY_ICON = { top: 200, right: 28 };
-const CAROUSEL_ICON = { top: 28, right: 28 };
+const STORY_ICON = { top: 200, right: 24 };
+const CAROUSEL_ICON = { top: 24, right: 24 };
 
 type PhotoPageData = Extract<QuestPage, { kind: 'photos' }>;
 
@@ -97,6 +97,7 @@ function Frame({
           className={`${styles.exportFit} ${styles.exportBackdrop}`}
           style={{ position: 'absolute', inset: 0 }}
           aria-hidden
+          data-export-backdrop
         >
           {children}
         </div>

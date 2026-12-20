@@ -188,7 +188,7 @@ export type Template = {
   theme: Theme;
   TripPage: (props: { trip: TripData }) => React.ReactNode;
   StoryFrames: (props: { trip: TripData }) => React.ReactNode[];     // 1080×1920 each
-  CarouselFrames: (props: { trip: TripData }) => React.ReactNode[];  // 1080×1350 each
+  CarouselFrames: (props: { trip: TripData }) => React.ReactNode[];  // 1080×1440 each (spec B §3.7)
 };
 ```
 
@@ -602,7 +602,7 @@ Map (`templates/shared/MapSection.tsx`): server renders the list of places. A cl
 2. await document.fonts.ready
 3. frames = template.CarouselFrames(trip) or template.StoryFrames(trip)
 4. for each frame, one at a time:
-     render off-screen at 1080×1350 / 1080×1920
+     render off-screen at 1080×1440 / 1080×1920
      wait for images to decode
      domToJpeg(node, { width, height, quality: 0.92 }) → blob
 5. show results + a "Share" button (separate tap keeps iOS happy)

@@ -6,6 +6,12 @@ export type FrameToSave = { node: HTMLElement; name: string; width: number; heig
 
 const JPEG_QUALITY = 0.92;
 
+// A carousel slide's background copy (templates/shared/ExportFrames.tsx) holds the page's photos too,
+// never shown: skip them, so a slide loads and copies each photo once.
+const inBackdrop = (node: Node) =>
+  node instanceof Element && node.closest('[data-export-backdrop]') !== null;
+const isBackdropPhoto = (node: Node) => node instanceof HTMLImageElement && inBackdrop(node);
+
 async function toJpeg(frame: FrameToSave): Promise<File> {
   const { domToBlob } = await import('modern-screenshot');
   const blob = await domToBlob(frame.node, {
@@ -14,6 +20,7 @@ async function toJpeg(frame: FrameToSave): Promise<File> {
     width: frame.width,
     height: frame.height,
     scale: 1,
+    filter: (node) => !isBackdropPhoto(node),
   });
   return new File([blob], frame.name, { type: 'image/jpeg' });
 }
@@ -21,7 +28,9 @@ async function toJpeg(frame: FrameToSave): Promise<File> {
 /** Waits for fonts and every image in the frames, so nothing is captured half-loaded. */
 async function ready(frames: FrameToSave[]) {
   await document.fonts.ready;
-  const images = frames.flatMap((frame) => Array.from(frame.node.querySelectorAll('img')));
+  const images = frames
+    .flatMap((frame) => Array.from(frame.node.querySelectorAll('img')))
+    .filter((image) => !isBackdropPhoto(image));
   // Quest pages lazy-load their photos; off-screen export frames would otherwise never load them.
   for (const image of images) image.loading = 'eager';
   await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
