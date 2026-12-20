@@ -23,7 +23,7 @@ The sample trip and drawings in the design are stand-ins; real Quests use the wr
 
 ## Must
 
-- Picker in the create flow offers Christmas as a live template; nothing about existing Quests or other templates changes.
+- Picker in the create flow offers Christmas as a live template, listed **first** with an **"Xmas special"** badge (Swati, 20 Dec). Coastal stays the preselected default; nothing about existing Quests or other templates changes.
 - Every page works with 1, 2 or 3 photos, missing captions, no place (no stamp) and no route (fewer than 2 places, no route page). Nothing missing is drawn.
 - Text server-rendered; fonts self-hosted via next/font; motion off under reduced motion and in exports.
 - Small trip (1 day / 3 photos) and big trip (5 pages / 15 photos) look right on a phone and on desktop.
@@ -31,18 +31,18 @@ The sample trip and drawings in the design are stand-ins; real Quests use the wr
 
 ## Out of scope
 
-Showing Christmas first or only in December, or hiding it after the season; switching an existing Quest to Christmas; other seasonal templates.
+Hiding Christmas after the season (the badge and first place are removed by deleting one line); switching an existing Quest to Christmas; other seasonal templates.
 
 ## UX test plan (human, on the Vercel preview)
 
 1. Open `/demo?template=christmas&size=small`, `size=big`, `size=mixed`, `size=noCaptions`, `size=onePlace` on a phone and a laptop. Pass: matches the design's feel, photos stand out, no empty boxes, titles readable on every scene.
-2. Create a Quest, pick Christmas, publish, open it logged out. Pass: same look as the demo.
+2. Open the template page in the create flow. Pass: Christmas is first, with the "Xmas special" badge; Coastal is still preselected. Pick Christmas, publish, open it logged out. Pass: same look as the demo.
 3. Export a story and a carousel from it. Pass: Christmas backgrounds and the link appear; nothing animated or cut off.
 4. Turn on reduced motion. Pass: no snowfall or twinkle.
 
 ## Questions for the founder
 
-- Keep Christmas in the picker all year, or only around December? (Built as always available, last in the list.)
+- After the season: keep Christmas in the picker (without the badge), or take it out? (Built as always available.)
 
 ## Questions for the Tech Lead
 

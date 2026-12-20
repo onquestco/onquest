@@ -12,7 +12,7 @@ Lean spec: a new template folder by the porting recipe in `docs/specs/templates.
 
 ## 1. Summary
 
-`templates/christmas/`, a copy of `templates/winter` (same shared player and layouts) with its own theme, fonts, scenery, stickers and stamp. Registered as `live`, last in the picker. No data, database, URL or storage change.
+`templates/christmas/`, a copy of `templates/winter` (same shared player and layouts) with its own theme, fonts, scenery, stickers and stamp. Registered as `live`; listed first in the picker with an "Xmas special" badge. No data, database, URL or storage change.
 
 ## 2. What changes
 
@@ -20,6 +20,7 @@ Lean spec: a new template folder by the porting recipe in `docs/specs/templates.
 |---|---|
 | `templates/christmas/**` | New template: `CoverPage`, `PhotoPage`, `RoutePage`, `background.tsx` (scenes `pine`, `market`, `hearth`, `eve`), `scenery.ts` (pure, seeded: ridge, stars, snowfall, drift, fairy lights, tree baubles, pines), `decor.tsx` (star, candy cane, bauble, gingerbread, gift; stamp), `christmas.module.css`, `fixtures.ts`, `christmas.test.ts` |
 | `templates/registry.ts` | `christmas` added after `desert` |
+| `templates/types.ts`, `features/editor/ChooseTemplate.tsx` | Optional `Template.highlight` label; the picker lists highlighted templates first and shows the label as a badge on the card. Christmas sets `highlight: 'Xmas special'`. No stored data; default stays Coastal |
 | `lib/analytics/codes.ts`, `docs/analytics/v2/codes.csv` | `TEMPLATE_CODE.christmas = 8` (new row; the "OnQuest Taxonomy v2" sheet needs the same row) |
 | `app/(public)/demo/page.tsx` | `?template=christmas&size=small|big|mixed|noCaptions|onePlace` |
 | `templates/shared/nextFontStub.ts` | `Mountains_of_Christmas` stand-in for tests |

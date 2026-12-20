@@ -7,6 +7,8 @@ const christmas = {
   id: 'christmas',
   name: 'Christmas',
   status: 'live',
+  // Swati, 20 Dec 2026: show it on the template page with an "Xmas special" highlight.
+  highlight: 'Xmas special',
   defaults: { title: 'Merry & Bright', closingHeadline: 'See you next Christmas.' },
   theme,
   TripPage,
