@@ -17,13 +17,19 @@ import {
 } from './exportEvents';
 import { saveFrames, type FrameToSave } from './exportImages';
 
-type Props = { tripKey: string; trip: TripData; templateId: string };
+type Props = {
+  /** The owner's Quest. Left out on /demo?view=export (a sample Quest): nothing to fetch or track. */
+  tripKey?: string;
+  trip: TripData;
+  templateId: string;
+};
 type Status = 'loading' | 'ready' | 'saving' | 'saved' | 'failed';
 
 const PREVIEW_WIDTH = 160;
 
 /** The full-size images, signed for an hour, as local blob URLs (no tainted canvas). */
-async function loadExportPhotos(tripKey: string): Promise<Record<string, string>> {
+async function loadExportPhotos(tripKey: string | undefined): Promise<Record<string, string>> {
+  if (!tripKey) return {}; // a sample Quest's photos are already in the page
   const result = await getExportUrls({ tripKey });
   if (!result.ok || !result.data.found) return {};
   const entries = await Promise.all(
@@ -69,7 +75,7 @@ function Scaled({
   );
 }
 
-/** "Download for Instagram": a story and a carousel, each with the Quest's link (M17). */
+/** "Download for Instagram": a story and a carousel, each with the OnQuest icon (M17). */
 export function ExportScreen({ tripKey, trip, templateId }: Props) {
   const [photos, setPhotos] = useState<Record<string, string> | null>(null);
   const [status, setStatus] = useState<Status>('loading');
@@ -79,7 +85,7 @@ export function ExportScreen({ tripKey, trip, templateId }: Props) {
   const opened = useRef(false);
 
   useEffect(() => {
-    if (opened.current) return;
+    if (opened.current || !tripKey) return;
     opened.current = true;
     source.current = exportSourceFrom(window.location.search);
     track('instagram_export', exportOpenedProperties(tripKey, source.current));
@@ -117,7 +123,9 @@ export function ExportScreen({ tripKey, trip, templateId }: Props) {
           ]
         : [];
     });
-    track('instagram_export', exportDownloadAllProperties(tripKey, source.current, frames.length));
+    if (tripKey) {
+      track('instagram_export', exportDownloadAllProperties(tripKey, source.current, frames.length));
+    }
     try {
       const outcome = await saveFrames(frames);
       setStatus(outcome === 'cancelled' ? 'ready' : 'saved');
@@ -128,7 +136,7 @@ export function ExportScreen({ tripKey, trip, templateId }: Props) {
 
   return (
     <>
-      <TopBar title="Instagram" fallback={`/quests/${tripKey}/share`} />
+      <TopBar title="Instagram" fallback={tripKey ? `/quests/${tripKey}/share` : '/demo'} />
       <main
         ref={screen}
         className="mx-auto flex min-h-svh max-w-lg flex-col gap-6 bg-surface px-4 pt-4 pb-28"
@@ -150,7 +158,7 @@ export function ExportScreen({ tripKey, trip, templateId }: Props) {
             ))}
           </div>
           <p className="text-label font-normal text-ink-muted">
-            Every image carries your Quest&apos;s link, so friends on Instagram can find the full trip.
+            Each image is your Quest&apos;s page, edge to edge, with the OnQuest icon in the corner.
           </p>
         </section>
 

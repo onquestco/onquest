@@ -41,8 +41,8 @@ export type Template = {
   /** The full interactive trip page. Pure: TripData in, markup out. */
   /** `controls` is app chrome (full screen, like) placed inside the player; templates only pass it through. */
   TripPage: (props: { trip: TripData; controls?: ReactNode }) => ReactNode;
-  /** Instagram story, 1080 × 1920 px, with the Quest's link as text (spec B §3.7). */
+  /** Instagram story, 1080 × 1920 px: the cover edge to edge with the OnQuest icon (spec B §3.7). */
   StoryFrame: (props: { trip: TripData }) => ReactNode;
-  /** Instagram carousel: the cover, then every photo page (up to 20 slides), 1080 × 1350 px each. */
+  /** Instagram carousel: the cover, then every photo page (up to 20 slides), 1080 × 1440 px each (3:4). */
   CarouselFrames: (props: { trip: TripData }) => ReactNode[];
 };

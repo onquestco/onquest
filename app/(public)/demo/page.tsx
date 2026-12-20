@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ExportScreen } from '@/features/export/ExportScreen';
 import { QuestUnavailable } from '@/features/trip-page/QuestUnavailable';
 import { tripMetadata } from '@/features/trip-page/metadata';
 import { TripView } from '@/features/trip-page/TripView';
@@ -30,6 +31,7 @@ type Props = {
     viewer?: string;
     state?: string;
     comment?: string;
+    view?: string;
   }>;
 };
 
@@ -50,6 +52,8 @@ const pick = <Name extends string>(
 //   ?viewer=signedOut|friend|owner    who is looking
 //   ?comment=open                     back from sign-in with the comment box open
 //   ?state=private|removed            the unavailable link pages
+//   ?view=export                      the Instagram export screen for the same trip (previews only, so
+//                                     export changes can be checked on a phone without signing in)
 export default async function DemoPage({ searchParams }: Props) {
   const params = await searchParams;
   if (params.state === 'private' || params.state === 'removed')
@@ -77,6 +81,8 @@ export default async function DemoPage({ searchParams }: Props) {
         : goaTrip;
   const trip =
     params.template && isTemplateId(params.template) ? { ...sample, templateId: params.template } : sample;
+  if (params.view === 'export' && process.env.VERCEL_ENV !== 'production')
+    return <ExportScreen trip={trip} templateId={trip.templateId} />;
   const social = sampleSocial[pick<SampleSocialName>(sampleSocial, params.social, 'many')];
   const viewer = sampleViewers[pick<SampleViewerName>(sampleViewers, params.viewer, 'friend')];
   return (

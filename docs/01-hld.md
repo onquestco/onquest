@@ -156,7 +156,7 @@ The user keeps going (days, places, words) while uploads finish. Uploads are in 
 Cached HTML → thumbs first, `display` images as they come into view → map loads only when scrolled near.
 
 ### 5.5 Instagram export
-All in the browser: load export images → render each frame at 1080×1350 / 1080×1920 → JPEG → user taps **Share** (native share sheet) or downloads a ZIP.
+All in the browser: load export images → render each frame at 1080×1440 / 1080×1920 → JPEG → user taps **Share** (native share sheet) or downloads a ZIP.
 
 ### 5.6 Link previews
 Each trip and profile has an `opengraph-image.tsx` (1200×630 card). Cached with the page.

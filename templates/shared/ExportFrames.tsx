@@ -1,23 +1,33 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { TripData } from '@/lib/trip/types';
 import type { Theme } from '../types';
-import { shownLink } from './exportLink';
 import { toQuestPages, type QuestPage } from './pages';
 import styles from './scrapbook.module.css';
 
-// Instagram images (spec B §3.7): one story (1080 × 1920) and a carousel (1080 × 1350 each). Each
+// Instagram images (spec B §3.7): one story (1080 × 1920) and a carousel (1080 × 1440 each). Each
 // image is the Quest's own page (the same cover and photo pages people see on onquest.in, so
-// nothing is lost in export, Swati 21 Nov), centred on the template's paper, with the Quest's link
-// as small text underneath. Pure: the export screen renders these off-screen and saves each as a JPEG.
+// nothing is lost in export, Swati 21 Nov), filling the whole image edge to edge with the OnQuest
+// icon in the top right corner; no paper border and no printed link (Swati 20 Dec). Pure: the
+// export screen renders these off-screen and saves each as a JPEG.
 
 export const STORY_SIZE = { width: 1080, height: 1920 };
-export const CAROUSEL_SIZE = { width: 1080, height: 1350 };
+export const CAROUSEL_SIZE = { width: 1080, height: 1440 };
 const MAX_CAROUSEL_SLIDES = 20; // Instagram's limit
+// Carousel slides are 3:4, the tallest photo Instagram keeps uncropped when posted from the app (and
+// its grid's shape), so the 9:14 page fills them with the least background added at the sides.
 
-// Where the 9:14 page sits. Story: inside Instagram's safe area. Carousel: full height but for a
-// thin strip at the bottom for the link.
-const STORY_PAGE = { width: 920, top: 200 };
-const CAROUSEL_PAGE = { width: 810, top: 22 };
+// Where the 9:14 page sits, by its top edge and height; it is centred across, and the page's own
+// background fills the rest of the image. Story: inside Instagram's safe area, clear of its top bar
+// (name, close button) and its reply bar, and the same size as before, so text isn't any bigger.
+// Carousel: full height.
+const STORY_PAGE = { top: 240, height: 1420 };
+const CAROUSEL_PAGE = { top: 0, height: CAROUSEL_SIZE.height };
+
+// The icon: small, in the top right corner beside the page, so it never covers the page's own
+// stamps and stickers; an orange tile with a white pin reads on light and dark backgrounds alike.
+const ICON_SIZE = 60;
+const STORY_ICON = { top: STORY_PAGE.top, right: 24 };
+const CAROUSEL_ICON = { top: 24, right: 24 };
 
 type PhotoPageData = Extract<QuestPage, { kind: 'photos' }>;
 
@@ -39,22 +49,42 @@ const themeVariables = ({ colors }: Theme) =>
     '--sky': colors.sky,
   }) as CSSProperties;
 
+/** The OnQuest app icon (public/brand), so a picture on Instagram still says where it's from. */
+function OnQuestIcon({ position }: { position: { top: number; right: number } }) {
+  return (
+    <img
+      src="/brand/onquest-app-icon.svg"
+      alt="OnQuest"
+      width={ICON_SIZE}
+      height={ICON_SIZE}
+      data-onquest-icon
+      style={{
+        position: 'absolute',
+        ...position,
+        borderRadius: Math.round(ICON_SIZE * 0.24),
+        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.28)',
+      }}
+    />
+  );
+}
+
 function Frame({
   look,
   size,
   page,
-  url,
-  linkSize,
+  icon,
   children,
 }: {
   look: FrameLook;
   size: { width: number; height: number };
-  page: { width: number; top: number };
-  url: string;
-  linkSize: number;
+  page: { top: number; height: number };
+  icon: { top: number; right: number };
   children: ReactNode;
 }) {
-  const pageHeight = Math.round((page.width * 14) / 9);
+  // The page keeps its 9:14 shape: stretching or squeezing it moves photos over titles or leaves
+  // gaps. Its background reaches the image's edges from a second copy of the page with everything
+  // but the background hidden, so there is no border around it.
+  const pageWidth = Math.round((page.height * 9) / 14);
   return (
     <div
       className={look.theme.fontClassName}
@@ -69,38 +99,26 @@ function Frame({
       }}
     >
       <div
-        className={styles.exportFit}
+        className={`${styles.exportFit} ${styles.exportBackdrop}`}
+        style={{ position: 'absolute', inset: 0 }}
+        aria-hidden
+        data-export-backdrop
+      >
+        {children}
+      </div>
+      <div
+        className={`${styles.exportFit} ${styles.exportOverBackdrop}`}
         style={{
           position: 'absolute',
           top: page.top,
-          left: (size.width - page.width) / 2,
-          width: page.width,
+          height: page.height,
+          left: (size.width - pageWidth) / 2,
+          width: pageWidth,
         }}
       >
         {children}
       </div>
-      {/* The watermark: the link in small, quiet text under the page (as small as it can be and
-          still be typed in, Swati 21 Nov). */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 40,
-          right: 40,
-          top: page.top + pageHeight,
-          height: 64,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: linkSize,
-          fontWeight: 600,
-          opacity: 0.6,
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {shownLink(url)}
-      </div>
+      <OnQuestIcon position={icon} />
     </div>
   );
 }
@@ -108,7 +126,7 @@ function Frame({
 /** The Instagram story: the Quest's cover page. */
 export function StoryFrame({ trip, look }: { trip: TripData; look: FrameLook }) {
   return (
-    <Frame look={look} size={STORY_SIZE} page={STORY_PAGE} url={trip.url} linkSize={24}>
+    <Frame look={look} size={STORY_SIZE} page={STORY_PAGE} icon={STORY_ICON}>
       <look.Cover trip={trip} />
     </Frame>
   );
@@ -126,8 +144,7 @@ export function carouselFrames(trip: TripData, look: FrameLook): ReactNode[] {
       look={look}
       size={CAROUSEL_SIZE}
       page={CAROUSEL_PAGE}
-      url={trip.url}
-      linkSize={20}
+      icon={CAROUSEL_ICON}
     >
       {page.kind === 'photos' ? (
         <look.Page trip={trip} page={page} pageNumber={pageNumber} />
