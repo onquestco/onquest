@@ -53,6 +53,23 @@ export function tripJsonLd(trip: TripData) {
 }
 
 /**
+ * The Quest page's breadcrumb (docs/03 §C.3): Home → @handle → title. Without a profile URL
+ * (the /demo sample) it's Home → title.
+ */
+export function tripBreadcrumbJsonLd(trip: TripData) {
+  const crumbs = [
+    { name: SITE_NAME, item: SITE_URL },
+    ...(trip.traveler.profileUrl ? [{ name: `@${trip.traveler.handle}`, item: trip.traveler.profileUrl }] : []),
+    { name: trip.title, item: trip.url },
+  ];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+  };
+}
+
+/**
  * JSON for a <script type="application/ld+json"> tag. "<" is escaped so user text
  * like "</script>" can never break out of the tag.
  */

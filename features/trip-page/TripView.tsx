@@ -3,7 +3,7 @@ import type { TripData } from '@/lib/trip/types';
 import { toQuestPages } from '@/templates/shared/pages';
 import { getTemplate } from '@/templates/registry';
 import { DemoSocialProvider } from './DemoSocialProvider';
-import { serializeJsonLd, tripJsonLd } from './jsonLd';
+import { serializeJsonLd, tripBreadcrumbJsonLd, tripJsonLd } from './jsonLd';
 import { LiveSocialProvider } from './LiveSocialProvider';
 import { MakeYourOwnBar } from './MakeYourOwnBar';
 import { QuestEvents } from './QuestEvents';
@@ -41,6 +41,10 @@ export function TripView({ trip, social }: Props) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(tripJsonLd(trip)) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(tripBreadcrumbJsonLd(trip)) }}
       />
     </>
   );
