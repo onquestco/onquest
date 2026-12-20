@@ -255,14 +255,14 @@ describe('Monsoon: scenery', () => {
 });
 
 describe('Monsoon: Instagram export', () => {
-  it('makes a story and one carousel slide per page but the route, with the OnQuest icon', () => {
+  it('makes a story and one carousel slide per page but the route, with the OnQuest logo', () => {
     const story = renderToStaticMarkup(createElement(StoryFrame, { trip: big }));
-    expect(story).toContain('data-onquest-icon');
+    expect(story).toContain('data-onquest-logo');
     expect(story).not.toContain(big.url.replace(/^https?:\/\//, ''));
     const slides = CarouselFrames({ trip: big });
     expect(slides).toHaveLength(6);
     const carousel = renderToStaticMarkup(createElement(Fragment, null, ...slides));
     expect(carousel).toContain(escaped(big.days[4]?.title ?? 'missing day'));
-    expect(carousel.match(/data-onquest-icon/g)).toHaveLength(slides.length);
+    expect(carousel.match(/data-onquest-logo/g)).toHaveLength(slides.length);
   });
 });
