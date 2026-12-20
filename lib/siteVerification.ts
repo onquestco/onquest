@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
-type Env = { GOOGLE_SITE_VERIFICATION?: string; BING_SITE_VERIFICATION?: string };
+// A plain record, so process.env (which declares neither name) fits.
+type Env = Record<string, string | undefined>;
 
 /**
  * Search Console (Google) and Bing Webmaster Tools ownership tags, from optional env vars so the
