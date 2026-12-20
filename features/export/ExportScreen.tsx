@@ -18,7 +18,7 @@ import {
 import { saveFrames, type FrameToSave } from './exportImages';
 
 type Props = {
-  /** The owner's Quest. Left out on /demo/export, which shows a sample Quest: nothing to fetch or track. */
+  /** The owner's Quest. Left out on /demo?view=export, which shows a sample Quest: nothing to fetch or track. */
   tripKey?: string;
   trip: TripData;
   templateId: string;

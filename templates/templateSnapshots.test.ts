@@ -12,7 +12,9 @@ vi.mock('next/font/google', () => import('./shared/nextFontStub'));
 
 // Published Beach and old-Mountain Quests must look exactly as they did before Coastal (templates
 // spec AC3). The fingerprints below were taken in CI from main (082377e) before any template change;
-// a different fingerprint means existing pages or their Instagram export would change.
+// a different fingerprint means existing pages or their Instagram export would change. The story and
+// carousel fingerprints were retaken on 20 Dec for edge-to-edge exports with the OnQuest icon (Swati):
+// the export changed on purpose, the pages did not.
 const EXPECTED: Record<string, string> = {
   'beach/carousel/full': 'a96ad4d31583ab75',
   'beach/carousel/goa': '9429971af7e3203c',
