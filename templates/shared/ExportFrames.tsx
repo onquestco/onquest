@@ -16,11 +16,17 @@ const MAX_CAROUSEL_SLIDES = 20; // Instagram's limit
 // Carousel slides are 3:4, the tallest photo Instagram keeps uncropped when posted from the app (and
 // its grid's shape), so the 9:14 page fills them with the least background added at the sides.
 
-// The icon: small and tucked into the corner, clear of the stamps and stickers pages put near it; an
-// orange tile with a white pin reads on light and dark pages alike. In a story it sits just below
-// Instagram's own top bar (name, close button), which would cover it.
+// Where the 9:14 page sits, by its top edge and height; it is centred across, and the page's own
+// background fills the rest of the image. Story: inside Instagram's safe area, clear of its top bar
+// (name, close button) and its reply bar, and the same size as before, so text isn't any bigger.
+// Carousel: full height.
+const STORY_PAGE = { top: 240, height: 1420 };
+const CAROUSEL_PAGE = { top: 0, height: CAROUSEL_SIZE.height };
+
+// The icon: small, in the top right corner beside the page, so it never covers the page's own
+// stamps and stickers; an orange tile with a white pin reads on light and dark backgrounds alike.
 const ICON_SIZE = 60;
-const STORY_ICON = { top: 200, right: 24 };
+const STORY_ICON = { top: STORY_PAGE.top, right: 24 };
 const CAROUSEL_ICON = { top: 24, right: 24 };
 
 type PhotoPageData = Extract<QuestPage, { kind: 'photos' }>;
@@ -65,20 +71,20 @@ function OnQuestIcon({ position }: { position: { top: number; right: number } })
 function Frame({
   look,
   size,
+  page,
   icon,
   children,
 }: {
   look: FrameLook;
   size: { width: number; height: number };
+  page: { top: number; height: number };
   icon: { top: number; right: number };
   children: ReactNode;
 }) {
-  // The page is 9:14. A taller frame (the 9:16 story) stretches it: its layout is in % and cqw, so it
-  // just gets a little more room. A wider frame (the 3:4 slide) can't squeeze it without photos
-  // covering the titles, so the page keeps its shape in the middle and only its background
-  // stretches out to the edges, from a second copy of the page with everything else hidden.
-  const pageWidth = Math.min(size.width, Math.round((size.height * 9) / 14));
-  const widerThanPage = pageWidth < size.width;
+  // The page keeps its 9:14 shape: stretching or squeezing it moves photos over titles or leaves
+  // gaps. Its background reaches the image's edges from a second copy of the page with everything
+  // but the background hidden, so there is no border around it.
+  const pageWidth = Math.round((page.height * 9) / 14);
   return (
     <div
       className={look.theme.fontClassName}
@@ -92,22 +98,20 @@ function Frame({
         fontFamily: 'var(--font-sans)',
       }}
     >
-      {widerThanPage && (
-        <div
-          className={`${styles.exportFit} ${styles.exportBackdrop}`}
-          style={{ position: 'absolute', inset: 0 }}
-          aria-hidden
-          data-export-backdrop
-        >
-          {children}
-        </div>
-      )}
       <div
-        className={`${styles.exportFit} ${widerThanPage ? styles.exportOverBackdrop : ''}`}
+        className={`${styles.exportFit} ${styles.exportBackdrop}`}
+        style={{ position: 'absolute', inset: 0 }}
+        aria-hidden
+        data-export-backdrop
+      >
+        {children}
+      </div>
+      <div
+        className={`${styles.exportFit} ${styles.exportOverBackdrop}`}
         style={{
           position: 'absolute',
-          top: 0,
-          bottom: 0,
+          top: page.top,
+          height: page.height,
           left: (size.width - pageWidth) / 2,
           width: pageWidth,
         }}
@@ -122,7 +126,7 @@ function Frame({
 /** The Instagram story: the Quest's cover page. */
 export function StoryFrame({ trip, look }: { trip: TripData; look: FrameLook }) {
   return (
-    <Frame look={look} size={STORY_SIZE} icon={STORY_ICON}>
+    <Frame look={look} size={STORY_SIZE} page={STORY_PAGE} icon={STORY_ICON}>
       <look.Cover trip={trip} />
     </Frame>
   );
@@ -139,6 +143,7 @@ export function carouselFrames(trip: TripData, look: FrameLook): ReactNode[] {
       key={page.kind === 'photos' ? `${page.dayIndex}-${page.part}` : 'cover'}
       look={look}
       size={CAROUSEL_SIZE}
+      page={CAROUSEL_PAGE}
       icon={CAROUSEL_ICON}
     >
       {page.kind === 'photos' ? (
