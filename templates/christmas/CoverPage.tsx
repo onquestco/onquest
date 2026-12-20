@@ -21,7 +21,7 @@ export function CoverPage({ trip }: { trip: TripData }) {
     COVER_LAYOUT[key].rotate + jitter(trip.seed, `christmas:cover-${key}`, 1.5);
 
   return (
-    <Stage background={theme.colors.paper} label={trip.shortTitle}>
+    <Stage background={theme.colors.sky} label={trip.shortTitle}>
       <Background scene="pine" seed={1} />
       <div className={styles.layer}>
         <GingerbreadSticker x={72} y={6} size={20} />

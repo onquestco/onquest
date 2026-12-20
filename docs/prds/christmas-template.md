@@ -1,6 +1,6 @@
 # Christmas scrapbook template
 
-Dec 20, 2026 · **Draft.** Asked for by Swati (CTO) in chat on 20 Dec 2026 so it can be offered before 25 Dec. **Founder approval pending.** Build Tracker row FE-5.
+Dec 20, 2026 · **Draft.** Asked for by Swati (CTO) in chat on 20 Dec 2026 so it can be offered before 25 Dec, and shipped that day on her call after an AI code review. **Founder approval pending; human UX test still to do.** Build Tracker row FE-5.
 
 ## What
 
@@ -42,7 +42,7 @@ Hiding Christmas after the season (the badge and first place are removed by dele
 
 ## Questions for the founder
 
-- After the season: keep Christmas in the picker (without the badge), or take it out? (Built as always available.)
+- After the season: keep Christmas in the picker (without the badge), or take it out? (Built as always available; the badge and first place stay until the `highlight` line in `templates/christmas/index.ts` is removed.)
 
 ## Questions for the Tech Lead
 

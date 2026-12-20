@@ -6,6 +6,7 @@ import shared from '../shared/scrapbook.module.css';
 import styles from './christmas.module.css';
 import { Background } from './background';
 import { StarSticker } from './decor';
+import { theme } from './theme';
 
 /**
  * "Sleigh route" in the Christmas look: the design's cranberry dashes and numbered pins over the pines,
@@ -18,7 +19,7 @@ export function RoutePage({ trip }: { trip: TripData }) {
   const where = trip.destination ? `Map of ${trip.destination}` : 'Map';
 
   return (
-    <Stage label="Sleigh route">
+    <Stage background={theme.colors.sky} label="Sleigh route">
       <Background scene="pine" seed={9} />
       <div className={styles.layer}>
         <div className={styles.block} style={{ left: '7%', top: '8%', width: '80%' }}>

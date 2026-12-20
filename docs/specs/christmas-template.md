@@ -4,7 +4,7 @@
 |---|---|
 | PRD | `docs/prds/christmas-template.md` (**Draft, founder approval pending**) |
 | Design | `docs/reference/templates/christmas.html` (visual source of truth) |
-| Status | Draft, **CTO approval pending** |
+| Status | Approved by the CTO (Swati) in chat on 20 Dec 2026, shipping the same day after an AI code review; human UX test still to do |
 | Build mode | Single builder (`frontend`), one PR |
 | Tracker IDs | FE-5 |
 

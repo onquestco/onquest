@@ -2,11 +2,13 @@ import type { Theme } from '../types';
 import { christmasFontClassName } from './fonts';
 
 // Pine green, cranberry and gold, from docs/reference/templates/christmas.html (:root and its
-// scenes). Sand is the design's warm page cream, cream the near-white of its titles, sky the top of
-// its pine-green cover.
+// scenes). Paper is the design's warm cream page (its body), not the pine green: the player's hint
+// and page dots and the Instagram export's link are drawn in ink on paper, and dark ink on dark
+// green can't be read. The pine green lives in the scenery and in `sky`, behind the cover and route.
+// Sand matches the paper, cream is the near-white of the titles.
 export const theme: Theme = {
   colors: {
-    paper: '#1E5B45',
+    paper: '#F3E6D2',
     ink: '#3A1F17',
     accent: '#1E5B45',
     accent2: '#C8323C',

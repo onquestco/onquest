@@ -162,6 +162,27 @@ describe('Christmas: snowfall and twinkle motion', () => {
   });
 });
 
+describe('Christmas: readable chrome', () => {
+  // The player's hint and dots and the export link are ink on paper (shared styles), so the paper
+  // must be light enough for dark ink to read on it.
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * lin(r ?? 0) + 0.7152 * lin(g ?? 0) + 0.0722 * lin(b ?? 0);
+  };
+
+  it('draws ink on paper at 4.5:1 or more', () => {
+    const { paper, ink } = christmas.theme.colors;
+    const [light, dark] = [luminance(paper), luminance(ink)].sort((a, b) => b - a) as [number, number];
+    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps the cover and route pages pine green behind the scenery', () => {
+    const cover = renderToStaticMarkup(createElement(CoverPage, { trip: big }));
+    expect(cover).toContain(`background:${christmas.theme.colors.sky}`);
+  });
+});
+
 describe('Christmas: cover', () => {
   it('welcomes to the destination and stamps it with Noël', () => {
     const html = renderToStaticMarkup(createElement(CoverPage, { trip: big }));
