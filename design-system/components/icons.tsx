@@ -107,6 +107,11 @@ export const PencilIcon = ({ size = 16 }: Props) => (
     <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
   </svg>
 );
+export const PlayIcon = ({ size = 20 }: Props) => (
+  <svg {...base(size)} fill="currentColor">
+    <path d="M7 5l12 7-12 7z" />
+  </svg>
+);
 export const DownloadIcon = ({ size = 20 }: Props) => (
   <svg {...base(size)}>
     <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />

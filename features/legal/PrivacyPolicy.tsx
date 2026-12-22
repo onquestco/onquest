@@ -7,7 +7,8 @@ import { LegalList, LegalPage, LegalSection } from './LegalPage';
 // changes what it collects or who processes it, change this page and its date in the same PR.
 // Session replay (decision 0007) adds a paragraph only while it is switched on. Wording: founder to approve.
 const REPLAY_ON = replayEnabled(process.env.NEXT_PUBLIC_SESSION_REPLAY, process.env.NEXT_PUBLIC_POSTHOG_KEY);
-export const PRIVACY_UPDATED = REPLAY_ON ? '22 December 2026' : '12 November 2026';
+// Reels in blogs (decision 0008) changed "Cookies and storage". Wording: founder to approve.
+export const PRIVACY_UPDATED = '23 December 2026';
 const REPLAY_TEXT =
   'With session recording on, we also record how pages move as you use them (layout, scrolling and taps) to find what’s hard to use. All text, everything you type and every photo is hidden before it leaves your device, and page addresses never include your username or Quest links. Recordings are kept for 30 days.';
 
@@ -131,6 +132,10 @@ export function PrivacyPolicy() {
         <p>
           We use only the cookies needed to keep you signed in, plus the random analytics ID in your
           browser&apos;s storage. No advertising or third-party tracking cookies.
+        </p>
+        <p>
+          Some blogs include Instagram reels. Nothing loads from Instagram until you tap play. After that,
+          Instagram can set its own cookies and see your IP address, under its own privacy policy.
         </p>
       </LegalSection>
 

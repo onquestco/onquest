@@ -149,6 +149,10 @@ No new routes. `/blogs/new` and `/blogs/[key]/edit` get the toolbar. `/@handle/b
 - Failure: **"Couldn't delete the draft. Try again."** inside the sheet.
 - Published rows keep `ManageBlogSheet` as it is.
 
+### 6.4 Instagram reels (added 23 Dec 2026, proposed: `docs/decisions/0008-instagram-reels-in-blogs.md`)
+
+A paragraph line that holds only Instagram post links (`[text](url)` or bare, several separated by `·`) renders as `BlogReel`: a play button and the link, then Instagram's player once tapped. `splitReels()` in `lib/blog/instagram.ts` finds them; the parser, stored text, limits and excerpts don't change. A reel link inside a sentence, a list or a quote stays a link.
+
 ## 7. Security and privacy
 
 | Rule | Applies? | How the design meets it |

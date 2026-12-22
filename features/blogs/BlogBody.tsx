@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
+import { splitReels } from '@/lib/blog/instagram';
 import type { BlogBlock, BlogInline, BlogLine } from '@/lib/blog/markdown';
+import { BlogReel } from './BlogReel';
 import { BlogSpoiler, CoveredSpoiler } from './BlogSpoiler';
 
 // The blog's text (blogs-editor spec §6.2): parseBlogBody()'s blocks turned into React elements.
@@ -34,7 +36,16 @@ export function BlogBody({ blocks }: Props) {
 function Block({ block }: { block: BlogBlock }) {
   switch (block.kind) {
     case 'paragraph':
-      return <p className="break-words">{lines(block.lines)}</p>;
+      // Reels are siblings of the text, not inside it: a <p> can't hold a player (decision 0008).
+      return splitReels(block.lines).map((part, index) =>
+        part.kind === 'text' ? (
+          <p key={index} className="break-words">
+            {lines(part.lines)}
+          </p>
+        ) : (
+          part.reels.map((reel, reelIndex) => <BlogReel key={`${index}-${reelIndex}`} reel={reel} />)
+        ),
+      );
     case 'heading': {
       const content = line(block.line);
       if (block.level === 1) return <h2 className="text-title break-words text-ink">{content}</h2>;

@@ -171,6 +171,25 @@ describe('BlogBody: formatting', () => {
   });
 });
 
+describe('BlogBody: Instagram reels (decision 0008)', () => {
+  const REEL = 'https://www.instagram.com/reel/DWWsT-7D4qX/';
+
+  it('a reel on its own line is a player that loads nothing until it is tapped', () => {
+    const html = render(`Sunset from the cliff.\n[▶ Watch reel by @asha](${REEL})`);
+    expect(html).toContain('<p class="break-words">Sunset from the cliff.</p><figure');
+    expect(html).toContain('aria-label="Play: Watch reel by @asha"');
+    expect(html).toContain(`href="${REEL}"`);
+    expect(html).not.toContain('<iframe');
+    expect(html).not.toContain('/embed/');
+  });
+
+  it('a reel link inside a sentence stays a link', () => {
+    const html = render(`We found it in [this reel](${REEL}).`);
+    expect(html).toContain(`<a href="${REEL}" ${LINK}>this reel</a>`);
+    expect(html).not.toContain('<figure');
+  });
+});
+
 describe('BlogBody: only the safe subset', () => {
   it('shows typed markup as text, never as HTML', () => {
     const html = render(
