@@ -60,6 +60,8 @@ Technically: one new record type (follows) under decision 0001; feed, suggestion
 
 ### 3.4 Feed ranking (decided by the founder, 9 Nov: likes, then comments, then how new, combined)
 
+> **22 Dec 2026:** the Home feed (`list_home_feed`) now shows the most liked first, then the newest (decision `docs/decisions/0006-home-feed-most-liked.md`, migration 19). The score below still ranks suggestions, trending, Explore and search.
+
 ```
 points = likes + 0.5 × comments + 1
 score  = points / (hours_since_published + 6) ^ 1.2

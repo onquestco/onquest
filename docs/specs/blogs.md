@@ -461,7 +461,7 @@ Error codes as today: OQ401 not signed in, OQ403 not allowed (no access, comment
 | `list_my_blogs` | authenticated | `() → jsonb BlogCard rows` | Own blogs, drafts included. Title, excerpt and cover from the draft. Status, path and counts from live. Newest `draft.saved_at` first |
 | `list_my_comment_blog_keys` | authenticated | `() → uuid[]` | Profile-save refresh |
 | `blog_card_json` | none (helper) | `(b blogs) → jsonb` | Card shape (§4.1, snake_case) |
-| `list_home_feed` | authenticated | `(p_now timestamptz, p_limit int default 10, p_offset int default 0) → jsonb` | Quests **and** public blogs from people I follow, one list ordered by `quest_score`. Each item has `type` and `liked_by_me`. `list_feed` stays unchanged for the previous release |
+| `list_home_feed` | authenticated | `(p_now timestamptz, p_limit int default 10, p_offset int default 0) → jsonb` | Quests **and** public blogs from people I follow, one list ordered by `quest_score` (since migration 19: most likes first, then newest, decision 0006). Each item has `type` and `liked_by_me`. `list_feed` stays unchanged for the previous release |
 | `list_explore_blogs` | anon, authenticated | `(p_limit int default 6) → jsonb` | §3.5 |
 | `search_public` | anon, authenticated (replaced) | Same arguments | + `blogs` key |
 | `get_profile` | anon, authenticated (replaced) | Same arguments | + `blogs`: public published blog cards, newest first. Every existing field unchanged (`getTrip.test.ts`-style field test) |

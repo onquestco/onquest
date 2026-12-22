@@ -141,6 +141,19 @@ describe('list_home_feed (S2)', () => {
     expect(keys(pages)).toEqual(keys(everything));
   });
 
+  it('puts the most liked first, then the newest, Quests and blogs alike (migration 19)', async () => {
+    const sams = (await db.db.query<{ key: string }>(`select key from public.trips where slug = 'sams-quest'`))
+      .rows[0]!.key;
+    // The newer blog has Alex's like; the older blog and Sam's Quest (an hour old) have none.
+    expect(keys(await homeFeed(ALEX))).toEqual([newer, older, sams]);
+    // Two likes put the oldest post on top, above a newer post with one like.
+    await db.queryAs(ALEX, 'select public.set_like($1, true)', [sams]);
+    await db.queryAs(NEWCOMER, 'select public.set_like($1, true)', [sams]);
+    expect(keys(await homeFeed(ALEX))).toEqual([sams, newer, older]);
+    const pages = [...(await homeFeed(ALEX, 0, 1)), ...(await homeFeed(ALEX, 1, 2))];
+    expect(keys(pages)).toEqual([sams, newer, older]);
+  });
+
   it('needs sign-in', async () => {
     await expect(db.queryAs(undefined, 'select public.list_home_feed(now(), 10, 0)')).rejects.toThrow(
       /permission denied/,

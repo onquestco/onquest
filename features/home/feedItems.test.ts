@@ -21,7 +21,7 @@ describe('appendFeedPage', () => {
     ]);
   });
 
-  it('skips items already on screen (scores move between pages)', () => {
+  it('skips items already on screen (like counts move items between pages)', () => {
     const shown = page([feedQuest(1), feedBlog(1)]);
     const next = page([feedBlog(1), feedQuest(2)]);
     expect(appendFeedPage(shown, next).map((item) => item.key)).toEqual([
