@@ -4,6 +4,7 @@ import { appFontClassName } from '@/design-system/fonts';
 import { color } from '@/design-system/tokens';
 import { SignInSheet } from '@/features/account/SignInSheet';
 import { Pageviews } from '@/lib/analytics/Pageviews';
+import { SessionReplay } from '@/lib/analytics/SessionReplay';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { siteVerification } from '@/lib/siteVerification';
 import './globals.css';
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <SignInSheet />
         <Pageviews />
+        <SessionReplay />
       </body>
     </html>
   );

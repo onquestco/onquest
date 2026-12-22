@@ -1,16 +1,25 @@
 import Link from 'next/link';
+import { replayEnabled } from '@/lib/analytics/replayConfig';
 import { SUPPORT_EMAIL } from '@/lib/site';
 import { LegalList, LegalPage, LegalSection } from './LegalPage';
 
 // The approved text (legal PRD, 11 Nov 2026). Every claim must stay true of the build: if the app
 // changes what it collects or who processes it, change this page and its date in the same PR.
-export const PRIVACY_UPDATED = '12 November 2026';
+// Session replay (decision 0006) adds a paragraph only while it is switched on. Wording: founder to approve.
+const REPLAY_ON = replayEnabled(process.env.NEXT_PUBLIC_SESSION_REPLAY, process.env.NEXT_PUBLIC_POSTHOG_KEY);
+export const PRIVACY_UPDATED = REPLAY_ON ? '22 December 2026' : '12 November 2026';
+const REPLAY_TEXT =
+  'With session recording on, we also record how pages move as you use them (layout, scrolling and taps) to find what’s hard to use. All text, everything you type and every photo is hidden before it leaves your device, and page addresses never include your username or Quest links. Recordings are kept for 30 days.';
 
 const SERVICES = [
   ['Supabase', 'Database, sign-in and photo storage (Singapore)', 'Your account, Quests and photos'],
   ['Vercel', 'Hosting the website', 'Every page request'],
   ['Google', '“Continue with Google”', 'Your sign-in'],
-  ['PostHog', 'Usage analytics', 'The events above, without IP address'],
+  [
+    'PostHog',
+    REPLAY_ON ? 'Usage analytics and session recordings' : 'Usage analytics',
+    REPLAY_ON ? 'The events and recordings above, without IP address' : 'The events above, without IP address',
+  ],
   ['Resend', 'Sending emails', 'Your email address and the message'],
   [
     'Anthropic',
@@ -49,6 +58,7 @@ export function PrivacyPolicy() {
             'What you add: your name, username, home city, bio and profile photo; your Quests, photos, captions, places and the template you pick; likes, comments and who you follow.',
             'From your photos: the date taken, and the town it was taken in. When you create a Quest, a small collage of its photos is sent to Anthropic to suggest the town (if your phone didn’t share it) and short captions; we don’t keep the collage. Location is read on your phone, rounded to about 1 km before it leaves it, and used only to find the town name. We store the town and its centre, never where the photo was taken. Every photo is re-saved on your phone before upload, which removes the hidden details cameras add (GPS, camera model and so on).',
             'How the app is used: pages opened and actions such as “Quest published”, with a random ID kept in your browser’s storage and the type of device and browser. We tell our analytics provider to discard IP addresses. We never record what you type, your email or your photo links in analytics.',
+            ...(REPLAY_ON ? [REPLAY_TEXT] : []),
             'Emails: whether an email was sent to you, so we don’t send too many.',
           ]}
         />
