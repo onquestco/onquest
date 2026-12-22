@@ -11,7 +11,7 @@ const ON = replayEnabled(process.env.NEXT_PUBLIC_SESSION_REPLAY, KEY);
 let started = false;
 
 /**
- * Starts the session recorder once per page load (decision 0006). Renders nothing. Off unless
+ * Starts the session recorder once per page load (decision 0007). Renders nothing. Off unless
  * NEXT_PUBLIC_SESSION_REPLAY=on, and then posthog-js loads only after the page is up, in its own
  * chunk; the bundle with the recorder built in loads no outside scripts.
  */

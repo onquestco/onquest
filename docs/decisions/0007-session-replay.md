@@ -1,4 +1,4 @@
-# 0006: Session replay in PostHog, with all text, inputs and images hidden
+# 0007: Session replay in PostHog, with all text, inputs and images hidden
 
 - **Status:** Proposed. Founder request of 22 Dec 2026 ("setup session replay using PostHog"), built on branch `feat/session-replay`; becomes Accepted when the CTO merges the PR and the founder approves the privacy policy wording below.
 - **Applies to:** the browser (`lib/analytics/SessionReplay.tsx`, `lib/analytics/replayConfig.ts`) and the `/ingest/replay` route (`lib/analytics/replayProxy.ts`).

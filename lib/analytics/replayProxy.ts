@@ -2,7 +2,7 @@ import { gunzipSync } from 'node:zlib';
 import { ANON_ID, type Env } from './common';
 import { downstreamHeaders, readBodyUpTo, upstreamHeaders } from './ingestProxy';
 
-// /ingest/replay forwards session replay to PostHog (decision 0006), the same way /ingest
+// /ingest/replay forwards session replay to PostHog (decision 0007), the same way /ingest
 // forwards events: a route handler, so the browser's Referer, cookies, auth and IP never leave.
 // It answers two things only: the project's replay settings (GET array/<key>/config) and
 // recording batches (POST s). A batch is opened and rebuilt: only $snapshot events go on, with

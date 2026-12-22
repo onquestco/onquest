@@ -5,7 +5,7 @@ import { LegalList, LegalPage, LegalSection } from './LegalPage';
 
 // The approved text (legal PRD, 11 Nov 2026). Every claim must stay true of the build: if the app
 // changes what it collects or who processes it, change this page and its date in the same PR.
-// Session replay (decision 0006) adds a paragraph only while it is switched on. Wording: founder to approve.
+// Session replay (decision 0007) adds a paragraph only while it is switched on. Wording: founder to approve.
 const REPLAY_ON = replayEnabled(process.env.NEXT_PUBLIC_SESSION_REPLAY, process.env.NEXT_PUBLIC_POSTHOG_KEY);
 export const PRIVACY_UPDATED = REPLAY_ON ? '22 December 2026' : '12 November 2026';
 const REPLAY_TEXT =

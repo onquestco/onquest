@@ -10,7 +10,7 @@ const merged = new MergeMemory();
 
 async function forward(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const path = (await params).path;
-  // Session replay (decision 0006): its own checks in replayProxy.ts.
+  // Session replay (decision 0007): its own checks in replayProxy.ts.
   if (path[0] === 'replay') {
     return handleReplay(request, path.slice(1), {
       apiKey: process.env.NEXT_PUBLIC_POSTHOG_KEY,

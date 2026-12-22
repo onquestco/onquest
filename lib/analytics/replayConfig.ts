@@ -1,7 +1,7 @@
 import type { BeforeSendFn, PostHogConfig } from 'posthog-js';
 import { routeTemplate } from './routeTemplate';
 
-// Session replay (decision 0006). A recording of how a page moves (layout, scrolls, taps), never
+// Session replay (decision 0007). A recording of how a page moves (layout, scrolls, taps), never
 // what it says: every bit of text, every input and every image is hidden in the browser before
 // anything is sent, and page addresses keep the route pattern only, like analytics events.
 // posthog-js records and nothing else: our own sender (client.ts) still sends every event.

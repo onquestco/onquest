@@ -19,7 +19,7 @@ import { validateEvent, warnProblems } from './validate';
 // nothing about who is signed in and claims no distinct id. Not posthog-js: a plain sender has
 // no autocapture, replay, surveys or cookies to switch off. Does nothing until
 // NEXT_PUBLIC_POSTHOG_KEY is set. Session replay is separate and off by default: SessionReplay.tsx
-// loads posthog-js as a recorder only (decision 0006).
+// loads posthog-js as a recorder only (decision 0007).
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const APP_VERSION = appVersion(process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA);
