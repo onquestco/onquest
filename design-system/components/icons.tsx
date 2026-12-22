@@ -64,10 +64,11 @@ export const CloseIcon = ({ size = 24 }: Props) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 );
+// A cog with 8 teeth. It used to be a hub with rays, which people read as a sun or brightness.
 export const SettingsIcon = ({ size = 24 }: Props) => (
   <svg {...base(size)}>
+    <path d="M10.19 5.24L10.33 2.55L13.67 2.55L13.81 5.24A7.0 7.0 0 0 1 15.50 5.94L17.51 4.14L19.86 6.49L18.06 8.50A7.0 7.0 0 0 1 18.76 10.19L21.45 10.33L21.45 13.67L18.76 13.81A7.0 7.0 0 0 1 18.06 15.50L19.86 17.51L17.51 19.86L15.50 18.06A7.0 7.0 0 0 1 13.81 18.76L13.67 21.45L10.33 21.45L10.19 18.76A7.0 7.0 0 0 1 8.50 18.06L6.49 19.86L4.14 17.51L5.94 15.50A7.0 7.0 0 0 1 5.24 13.81L2.55 13.67L2.55 10.33L5.24 10.19A7.0 7.0 0 0 1 5.94 8.50L4.14 6.49L6.49 4.14L8.50 5.94A7.0 7.0 0 0 1 10.19 5.24Z" />
     <circle cx="12" cy="12" r="3" />
-    <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" />
   </svg>
 );
 export const MoreIcon = ({ size = 24 }: Props) => (
