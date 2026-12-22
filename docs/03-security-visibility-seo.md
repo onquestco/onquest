@@ -77,7 +77,7 @@ X-Frame-Options: DENY
 Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://*.posthog.com;
   style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://<project>.supabase.co https://api.maptiler.com;
   connect-src 'self' https://<project>.supabase.co https://api.maptiler.com https://*.posthog.com https://*.sentry.io;
-  font-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'
+  font-src 'self'; worker-src 'self' blob:; frame-src https://www.instagram.com; frame-ancestors 'none'
 ```
 
 CSP stays report-only during the friends test, then gets enforced once the reports are clean.
