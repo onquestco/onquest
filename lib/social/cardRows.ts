@@ -134,7 +134,7 @@ const HomeFeedRowSchema = z.discriminatedUnion('type', [
   BlogCardRowSchema.extend({ type: z.literal('blog') }),
 ]);
 
-/** list_home_feed (migration 17): Quests and blogs in one order, each marked with its type. */
+/** list_home_feed (migrations 17, 19): Quests and blogs, most liked first, each marked with its type. */
 export function toHomeFeedItems(raw: unknown): HomeFeedItem[] {
   return z
     .array(HomeFeedRowSchema)

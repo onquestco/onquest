@@ -14,9 +14,10 @@ import { feedLoadMoreProperties } from './homeEvents';
 type Props = { signedIn: boolean; first: FeedPage | null; suggested: QuestCard[] };
 
 /**
- * The feed (M21): Quests and public blogs (S2) from people you follow, best first, 10 at a time;
- * then suggestions. Signed out (OQ-16) there's no one followed, so it's Quest suggestions only, as
- * "Popular on OnQuest" (blogs are in the signed-in feed only, decided 23 Nov).
+ * The feed (M21): Quests and public blogs (S2) from people you follow, most liked first
+ * (decision 0006), 10 at a time; then suggestions. Signed out (OQ-16) there's no one followed,
+ * so it's Quest suggestions only, as "Popular on OnQuest" (blogs are in the signed-in feed only,
+ * decided 23 Nov).
  */
 export function HomeFeed({ signedIn, first, suggested }: Props) {
   const [items, setItems] = useState(first?.items ?? []);
