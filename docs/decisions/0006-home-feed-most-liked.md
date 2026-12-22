@@ -1,6 +1,6 @@
 # 0006: The Home feed shows the most liked first
 
-- **Status:** Proposed. Founder request of 22 Dec 2026 ("Sort the feed by most liked quest/blog"); becomes Accepted when the PR "Home feed: most liked Quests and blogs first" is merged and migration 19 is applied to production.
+- **Status:** Accepted. Founder request of 22 Dec 2026 ("Sort the feed by most liked quest/blog"); shipped 22 Dec 2026 on the CTO's go after a Reviewer agent pass (PR "Home feed: most liked Quests and blogs first", migration 19 applied to production).
 - **Applies to:** "From people you follow" on Home (`list_home_feed`, `features/home/HomeFeed.tsx`).
 - **Overrides:** spec C §3.4 and PRD M21 for the Home feed only ("one combined score of likes, comments and recency"), and the blogs spec function table line "one list ordered by `quest_score`".
 
