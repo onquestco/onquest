@@ -93,36 +93,98 @@ export type ReplayDeps = {
   env: Env;
   sessionUserKey: () => Promise<string | null>;
   send: typeof fetch;
+  /** One line per request, for Vercel's runtime logs. Counts and settings only, never content. */
+  log?: (line: string) => void;
 };
 
 const notForwarded = () => new Response(null, { status: 204 });
 
+/**
+ * What PostHog's replay settings say, without the rest of the config: whether recording is on
+ * and what could hold it back (minimum duration, sampling, a linked flag or URL/event triggers).
+ */
+export function describeReplayConfig(config: unknown): Record<string, unknown> {
+  if (!isObject(config)) return { readable: false };
+  const replay = config.sessionRecording;
+  if (!isObject(replay)) return { recording: replay === undefined ? 'missing' : replay };
+  const count = (value: unknown) => (Array.isArray(value) ? value.length : 0);
+  return {
+    recording: true,
+    endpoint: replay.endpoint,
+    minimumDurationMs: replay.minimumDurationMilliseconds ?? null,
+    sampleRate: replay.sampleRate ?? null,
+    linkedFlag: replay.linkedFlag ? 'set' : null,
+    urlTriggers: count(replay.urlTriggers),
+    eventTriggers: count(replay.eventTriggers),
+    urlBlocklist: count(replay.urlBlocklist),
+  };
+}
+
+/** The site's own origin ("https://onquest.in"), which PostHog checks against authorized domains. */
+export function siteOrigin(requestUrl: string): string {
+  return new URL(requestUrl).origin;
+}
+
 /** GET/POST /ingest/replay/<path>: replay settings and recording batches, nothing else. */
 export async function handleReplay(request: Request, path: string[], deps: ReplayDeps): Promise<Response> {
+  const log = deps.log ?? ((line: string) => console.info(line));
   if (!deps.apiKey) return notForwarded();
   const route = replayRoute(path, deps.apiKey);
   if (!route) return notForwarded();
   try {
     if (route.kind === 'config') {
       if (request.method !== 'GET') return notForwarded();
-      const upstream = await deps.send(`https://${assetsHost(deps.host)}/array/${deps.apiKey}/config`, {
-        headers: upstreamHeaders(request.headers),
-      });
-      return new Response(upstream.body, { status: upstream.status, headers: downstreamHeaders(upstream.headers) });
+      // The browser sends no Origin on a same-site GET and we never pass its Referer on, so name
+      // our own site: PostHog turns recording off for an unknown origin when authorized domains are set.
+      const origin = siteOrigin(request.url);
+      const headers = upstreamHeaders(request.headers);
+      headers.set('origin', origin);
+      headers.set('referer', `${origin}/`);
+      const upstream = await deps.send(`https://${assetsHost(deps.host)}/array/${deps.apiKey}/config`, { headers });
+      const text = await upstream.text();
+      let summary: Record<string, unknown> = { readable: false };
+      try {
+        summary = describeReplayConfig(JSON.parse(text));
+      } catch {
+        // Not JSON: logged as unreadable.
+      }
+      log(`[replay] config ${JSON.stringify({ status: upstream.status, origin, ...summary })}`);
+      const responseHeaders = downstreamHeaders(upstream.headers);
+      responseHeaders.set('cache-control', 'no-store');
+      return new Response(text, { status: upstream.status, headers: responseHeaders });
     }
     if (request.method !== 'POST') return notForwarded();
-    const parsed = decodeReplayBody(await readBodyUpTo(request, MAX_REPLAY_BODY_BYTES), new URL(request.url).search);
-    if (parsed === null) return notForwarded();
+    const search = new URL(request.url).search;
+    const body = await readBodyUpTo(request, MAX_REPLAY_BODY_BYTES);
+    const parsed = decodeReplayBody(body, search);
+    if (parsed === null) {
+      log(`[replay] unreadable body ${JSON.stringify({ bytes: body?.byteLength ?? null, search: searchKeys(search) })}`);
+      return notForwarded();
+    }
     const userKey = await deps.sessionUserKey();
     const batch = cleanSnapshots(parsed, { userKey, env: deps.env, apiKey: deps.apiKey });
-    if (batch.length === 0) return notForwarded();
+    const received = Array.isArray(parsed) ? parsed.length : isObject(parsed) && Array.isArray(parsed.batch) ? parsed.batch.length : 1;
+    if (batch.length === 0) {
+      log(`[replay] no snapshots kept ${JSON.stringify({ received, signedIn: userKey !== null })}`);
+      return notForwarded();
+    }
     const upstream = await deps.send(`https://${deps.host}/s/`, {
       method: 'POST',
       headers: upstreamHeaders(request.headers),
       body: JSON.stringify({ api_key: deps.apiKey, batch }),
     });
-    return new Response(upstream.body, { status: upstream.status, headers: downstreamHeaders(upstream.headers) });
-  } catch {
+    const answer = await upstream.text();
+    log(
+      `[replay] snapshots ${JSON.stringify({ received, kept: batch.length, status: upstream.status, ...(upstream.ok ? {} : { answer: answer.slice(0, 300) }) })}`,
+    );
+    return new Response(answer, { status: upstream.status, headers: downstreamHeaders(upstream.headers) });
+  } catch (error) {
+    log(`[replay] failed ${error instanceof Error ? error.name : 'unknown'}`);
     return new Response(null, { status: 502 });
   }
+}
+
+/** Only the names of the query parameters ("compression", "ver"), never their values. */
+function searchKeys(search: string): string[] {
+  return [...new URLSearchParams(search).keys()];
 }
