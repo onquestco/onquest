@@ -50,7 +50,7 @@ Technically: one new record type (follows) under decision 0001; feed, suggestion
 ### 3.2 Welcome and Home banner
 
 - After a first-time username pick with no `next` (spec A §3.8), onboarding goes to `/welcome`: three steps ("Your trip, as a scrapbook", "Pick photos. We do the rest.", "Share it. Friends react."), each a fan of three sample photos, dots and Skip; last step: "Create your first Quest" → `/quests/new`, "Look around first" → `/home`. Shown once because onboarding happens once; no extra state.
-- Home banner: "Hi {first name}", "Turn your last trip into a Quest", "Pick 3 to 15 photos. We'll make the scrapbook in under a minute.", Create a Quest, What's a Quest? (sheet: 3 steps, Create a Quest, See an example → `EXAMPLE_QUEST_PATH` in `lib/site.ts`, `/demo` until the founders publish a real one).
+- Home banner: "Hi {first name}", "Turn your last trip into a Quest", "Pick 3 to 15 photos. We'll make the scrapbook in under a minute.", Create a Quest, What's a Quest? (sheet: 3 steps, Create a Quest, See an example → `EXAMPLE_QUEST_PATH` in `lib/site.ts`, Alok's Madikeri Quest `/@alok/the-madikeri-diary` since 26 Dec 2026, was `/demo`; tagged `?src=9`).
 
 ### 3.3 Follows (decision 0001)
 
