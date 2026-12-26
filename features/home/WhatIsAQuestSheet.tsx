@@ -6,6 +6,8 @@ import { buttonClassName } from '@/design-system/components/Button';
 import { Sheet } from '@/design-system/components/Sheet';
 import { trackCreateClick } from '@/features/editor/trackCreateClick';
 import { track } from '@/lib/analytics/client';
+import { QUEST_SOURCE_CODE } from '@/lib/analytics/codes';
+import { withSrc } from '@/lib/analytics/src';
 import { EXAMPLE_QUEST_PATH } from '@/lib/site';
 import { whatsAQuestProperties, type WhatsAQuestSource } from './homeEvents';
 import { WELCOME_STEPS } from './welcomeSteps';
@@ -52,7 +54,11 @@ export function WhatIsAQuestSheet({
       >
         Create a Quest
       </Link>
-      <Link href={EXAMPLE_QUEST_PATH} className={buttonClassName({ variant: 'quiet', block: true })}>
+      {/* ?src=9 so quest_viewed counts it as opened from 'See an example'. */}
+      <Link
+        href={withSrc(EXAMPLE_QUEST_PATH, QUEST_SOURCE_CODE.example)}
+        className={buttonClassName({ variant: 'quiet', block: true })}
+      >
         See an example
       </Link>
     </Sheet>
