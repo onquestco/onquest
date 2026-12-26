@@ -1,6 +1,13 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
-import { assetsHost, cleanSnapshots, decodeReplayBody, handleReplay, replayRoute } from './replayProxy';
+import {
+  assetsHost,
+  cleanSnapshots,
+  decodeReplayBody,
+  describeReplayConfig,
+  handleReplay,
+  replayRoute,
+} from './replayProxy';
 
 const KEY = 'phc_test';
 const ANON = 'anon_0f8c06e0-ff8e-4996-ada5-c17de627ae88';
@@ -106,6 +113,28 @@ describe('cleanSnapshots', () => {
   });
 });
 
+describe('describeReplayConfig', () => {
+  it('says whether recording is on and what could hold it back', () => {
+    expect(describeReplayConfig({ sessionRecording: false })).toEqual({ recording: false });
+    expect(describeReplayConfig({})).toEqual({ recording: 'missing' });
+    expect(describeReplayConfig('x')).toEqual({ readable: false });
+    expect(
+      describeReplayConfig({
+        sessionRecording: { endpoint: '/s/', sampleRate: '0.5', linkedFlag: 'flag', urlTriggers: [{}], eventTriggers: [] },
+      }),
+    ).toEqual({
+      recording: true,
+      endpoint: '/s/',
+      minimumDurationMs: null,
+      sampleRate: '0.5',
+      linkedFlag: 'set',
+      urlTriggers: 1,
+      eventTriggers: 0,
+      urlBlocklist: 0,
+    });
+  });
+});
+
 describe('handleReplay', () => {
   type Send = (url: string | URL | Request, init?: RequestInit) => Promise<Response>;
   const reply = (body: string, init?: ResponseInit): Send => vi.fn(async () => new Response(body, init));
@@ -115,6 +144,7 @@ describe('handleReplay', () => {
     env: 'preview' as const,
     sessionUserKey: async () => null,
     send,
+    log: () => undefined,
   });
 
   it('forwards a cleaned batch to /s/ without cookies, referer or IP', async () => {
@@ -145,6 +175,34 @@ describe('handleReplay', () => {
     const response = await handleReplay(request, ['array', KEY, 'config'], deps(send));
     expect(await response.text()).toBe('{"sessionRecording":false}');
     expect(send.mock.calls[0]?.[0]).toBe(`https://us-assets.i.posthog.com/array/${KEY}/config`);
+  });
+
+  it('names our own site as the origin of the config request, and logs what it says', async () => {
+    const config = { sessionRecording: { endpoint: '/s/', minimumDurationMilliseconds: 5000, urlTriggers: [] } };
+    const send = vi.fn<Send>(async () => new Response(JSON.stringify(config), { status: 200 }));
+    const lines: string[] = [];
+    const request = new Request(`https://onquest.in/ingest/replay/array/${KEY}/config`, {
+      headers: { referer: 'https://onquest.in/@riya/secret-k3f9x2' },
+    });
+    await handleReplay(request, ['array', KEY, 'config'], { ...deps(send), log: (line) => lines.push(line) });
+    const headers = new Headers(send.mock.calls[0]?.[1]?.headers);
+    expect(headers.get('origin')).toBe('https://onquest.in');
+    expect(headers.get('referer')).toBe('https://onquest.in/');
+    expect(lines.join(' ')).toContain('"minimumDurationMs":5000');
+    expect(lines.join(' ')).not.toContain('secret-k3f9x2');
+  });
+
+  it('logs the upstream answer when PostHog refuses a batch', async () => {
+    const send = vi.fn<Send>(async () => new Response('invalid payload', { status: 400 }));
+    const lines: string[] = [];
+    const request = new Request('https://onquest.in/ingest/replay/s/', {
+      method: 'POST',
+      body: JSON.stringify([snapshot()]),
+    });
+    const response = await handleReplay(request, ['s'], { ...deps(send), log: (line) => lines.push(line) });
+    expect(response.status).toBe(400);
+    expect(lines[0]).toContain('"status":400');
+    expect(lines[0]).toContain('invalid payload');
   });
 
   it('sends nothing without a key, for other paths, or for a body with no snapshots', async () => {
